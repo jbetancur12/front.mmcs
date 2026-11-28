@@ -477,7 +477,12 @@ const MaintenanceDashboard: React.FC = () => {
       }
       setCostsDialogOpen(false)
       setEditDialogOpen(false)
-      setSelectedTicket(null)
+      // El reporte técnico se ofrece de una vez; si se cierra, queda en el ticket
+      setSelectedTicket({
+        ...selectedTicket,
+        status: MaintenanceStatus.COMPLETED
+      })
+      setTechnicalReportDialogOpen(true)
       setEditData({})
       refetchTickets()
       refetchStats()
@@ -502,7 +507,13 @@ const MaintenanceDashboard: React.FC = () => {
   }
 
   const handleOpenTechnicalReport = (ticket: MaintenanceTicket) => {
-    if (maintenanceSignaturesEnabled && ticket.customerSignatureData) {
+    // Con firma del cliente el reporte aún admite su primer guardado
+    if (
+      maintenanceSignaturesEnabled &&
+      ticket.customerSignatureData &&
+      ticket.id === selectedTicket?.id &&
+      technicalReport?.updatedAt
+    ) {
       showToast(
         'El reporte técnico ya no puede editarse después de la firma del cliente',
         'warning'

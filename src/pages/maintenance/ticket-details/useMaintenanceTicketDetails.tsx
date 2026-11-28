@@ -336,6 +336,9 @@ const useMaintenanceTicketDetails = () => {
           : 'Ticket completado exitosamente',
         'success'
       )
+      // El reporte técnico se ofrece de una vez; si se cierra, queda en su tarjeta
+      const { data: report } = await refetchTechnicalReport()
+      if (report && !report.updatedAt) setTechnicalReportDialogOpen(true)
     } catch (error: unknown) {
       logger.error('Error completing ticket:', error)
       const errorMessage =
