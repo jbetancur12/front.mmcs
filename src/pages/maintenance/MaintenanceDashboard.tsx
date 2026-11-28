@@ -84,7 +84,8 @@ import MaintenanceTechnicalReportDialog from '../../Components/Maintenance/Maint
 import { maintenanceSignaturesEnabled } from '../../features/maintenanceFlags'
 import type {
   CompletionCost,
-  CompletionPhotoInput
+  CompletionPhotoInput,
+  CompletionSignaturesResult
 } from '../../Components/Maintenance/CompletionCostsDialog'
 
 import { PERMISSIONS } from 'src/constants/permissions'
@@ -397,10 +398,7 @@ const MaintenanceDashboard: React.FC = () => {
     technicianWorkMinutes: number,
     costs: CompletionCost[],
     completionPhotos: CompletionPhotoInput[],
-    technicianSignature: {
-      technicianSignatureData?: string | null
-      saveTechnicianSignature?: boolean
-    }
+    technicianSignature: CompletionSignaturesResult
   ) => {
     if (!selectedTicket) return
 
@@ -457,7 +455,10 @@ const MaintenanceDashboard: React.FC = () => {
 
       await updateTicketMutation.mutateAsync({
         id: selectedTicket.id,
-        data: completionPayload
+        data: {
+          ...completionPayload,
+          ...technicianSignature.customerSignature
+        }
       })
       if (completionPhotos.length > 0) {
         await Promise.all(
@@ -476,7 +477,12 @@ const MaintenanceDashboard: React.FC = () => {
       }
       setCostsDialogOpen(false)
       setEditDialogOpen(false)
-      setSelectedTicket(null)
+      // El reporte técnico se ofrece de una vez; si se cierra, queda en el ticket
+      setSelectedTicket({
+        ...selectedTicket,
+        status: MaintenanceStatus.COMPLETED
+      })
+      setTechnicalReportDialogOpen(true)
       setEditData({})
       refetchTickets()
       refetchStats()
@@ -501,7 +507,13 @@ const MaintenanceDashboard: React.FC = () => {
   }
 
   const handleOpenTechnicalReport = (ticket: MaintenanceTicket) => {
-    if (maintenanceSignaturesEnabled && ticket.customerSignatureData) {
+    // Con firma del cliente el reporte aún admite su primer guardado
+    if (
+      maintenanceSignaturesEnabled &&
+      ticket.customerSignatureData &&
+      ticket.id === selectedTicket?.id &&
+      technicalReport?.updatedAt
+    ) {
       showToast(
         'El reporte técnico ya no puede editarse después de la firma del cliente',
         'warning'
@@ -1401,6 +1413,7 @@ const MaintenanceDashboard: React.FC = () => {
           )
         }
         signaturesEnabled={maintenanceSignaturesEnabled}
+        defaultCustomerName={selectedTicket?.customerName}
         loading={
           updateTicketMutation.isLoading ||
           uploadFilesMutation.isLoading ||

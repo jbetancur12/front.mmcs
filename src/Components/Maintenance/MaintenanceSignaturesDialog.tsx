@@ -17,6 +17,13 @@ import {
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import SignaturePad from './SignaturePad'
+import CustomerSignatureFields from './CustomerSignatureFields'
+import {
+  toCustomerSignaturePayload,
+  validateCustomerSigner,
+  type CustomerSigner,
+  type CustomerSignerErrors
+} from './customerSignature'
 import type { CompletionSignatureInput } from './CompletionCostsDialog'
 import { brand, neutral } from 'src/theme/designTokens'
 
@@ -31,6 +38,7 @@ interface MaintenanceSignaturesDialogProps {
   storedTechnicianSignature?: string | null
   currentTicketTechnicianSignature?: string | null
   currentCustomerSignerName?: string | null
+  currentCustomerSignerPosition?: string | null
   currentCustomerSignature?: string | null
   canCaptureTechnicianSignature?: boolean
 }
@@ -61,6 +69,7 @@ const MaintenanceSignaturesDialog: React.FC<
   storedTechnicianSignature,
   currentTicketTechnicianSignature,
   currentCustomerSignerName,
+  currentCustomerSignerPosition,
   currentCustomerSignature,
   canCaptureTechnicianSignature = false
 }) => {
@@ -70,12 +79,12 @@ const MaintenanceSignaturesDialog: React.FC<
   const [refusing, setRefusing] = useState(false)
   const [refusalReason, setRefusalReason] = useState('')
   const [refusalError, setRefusalError] = useState('')
-  const [customerSignerName, setCustomerSignerName] = useState('')
-  const [customerSignerNameError, setCustomerSignerNameError] = useState('')
-  const [customerSignatureData, setCustomerSignatureData] = useState<
-    string | null
-  >(null)
-  const [customerSignatureError, setCustomerSignatureError] = useState('')
+  const [customer, setCustomer] = useState<CustomerSigner>({
+    name: '',
+    position: '',
+    signature: null
+  })
+  const [customerErrors, setCustomerErrors] = useState<CustomerSignerErrors>({})
   const [technicianSignatureData, setTechnicianSignatureData] = useState<
     string | null
   >(null)
@@ -98,39 +107,37 @@ const MaintenanceSignaturesDialog: React.FC<
     setRefusing(false)
     setRefusalReason('')
     setRefusalError('')
-    setCustomerSignerName(currentCustomerSignerName || '')
-    setCustomerSignatureData(currentCustomerSignature || null)
+    setCustomer({
+      name: currentCustomerSignerName || '',
+      position: currentCustomerSignerPosition || '',
+      signature: currentCustomerSignature || null
+    })
     setTechnicianSignatureData(fixedTechnicianSignature)
-    setCustomerSignerNameError('')
-    setCustomerSignatureError('')
+    setCustomerErrors({})
     setTechnicianSignatureError('')
   }, [
     open,
     currentCustomerSignerName,
+    currentCustomerSignerPosition,
     currentCustomerSignature,
     fixedTechnicianSignature
   ])
 
   const validateCustomer = () => {
-    let isValid = true
+    const nextErrors = validateCustomerSigner(customer)
+    setCustomerErrors(nextErrors)
+    return Object.keys(nextErrors).length === 0
+  }
 
-    if (!customerSignerName.trim() || customerSignerName.trim().length < 2) {
-      setCustomerSignerNameError(
-        'Ingresa el nombre de quien recibe el servicio'
+  const handleCustomerChange = (changes: Partial<CustomerSigner>) => {
+    setCustomer((prev) => ({ ...prev, ...changes }))
+    setCustomerErrors((prev) => {
+      const next = { ...prev }
+      Object.keys(changes).forEach(
+        (key) => delete next[key as keyof CustomerSigner]
       )
-      isValid = false
-    } else {
-      setCustomerSignerNameError('')
-    }
-
-    if (!customerSignatureData) {
-      setCustomerSignatureError('La firma del cliente es requerida')
-      isValid = false
-    } else {
-      setCustomerSignatureError('')
-    }
-
-    return isValid
+      return next
+    })
   }
 
   const validateTechnician = () => {
@@ -164,8 +171,7 @@ const MaintenanceSignaturesDialog: React.FC<
     if (!technicianOk) return
 
     await onSave({
-      customerSignerName: customerSignerName.trim(),
-      customerSignatureData: customerSignatureData!,
+      ...toCustomerSignaturePayload(customer),
       technicianSignatureData: effectiveTechnicianSignature || null,
       saveTechnicianSignature:
         canCaptureTechnicianSignature &&
@@ -251,35 +257,12 @@ const MaintenanceSignaturesDialog: React.FC<
             <Grid container spacing={3}>
               {showCustomer && (
                 <Grid item xs={12} md={6}>
-                  <TextField
-                    fullWidth
-                    label='Nombre de quien recibe el servicio'
-                    value={customerSignerName}
-                    onChange={(e) => {
-                      setCustomerSignerName(e.target.value)
-                      if (customerSignerNameError)
-                        setCustomerSignerNameError('')
-                    }}
-                    error={!!customerSignerNameError}
-                    helperText={
-                      customerSignerNameError ||
-                      'Este nombre aparecerá en la orden de servicio.'
-                    }
-                    sx={{ mb: 2 }}
-                  />
-                  <SignaturePad
-                    value={customerSignatureData}
-                    onChange={(value) => {
-                      setCustomerSignatureData(value)
-                      if (customerSignatureError) setCustomerSignatureError('')
-                    }}
+                  <CustomerSignatureFields
+                    value={customer}
+                    errors={customerErrors}
+                    onChange={handleCustomerChange}
                     disabled={loading}
-                    height={padHeight}
-                    label='Firma del cliente'
-                    helperText={
-                      customerSignatureError ||
-                      'Pídele al cliente que firme aquí mismo con el dedo.'
-                    }
+                    padHeight={padHeight}
                   />
                 </Grid>
               )}

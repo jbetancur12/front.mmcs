@@ -33,6 +33,14 @@ import {
 } from '@mui/icons-material'
 import MaintenanceFileUpload from './MaintenanceFileUpload'
 import SignaturePad from './SignaturePad'
+import CustomerSignatureFields from './CustomerSignatureFields'
+import {
+  toCustomerSignaturePayload,
+  validateCustomerSigner,
+  type CustomerSigner,
+  type CustomerSignaturePayload,
+  type CustomerSignerErrors
+} from './customerSignature'
 import type { MaintenanceFile } from '../../types/maintenance'
 import { brand, neutral, intent, withAlpha } from 'src/theme/designTokens'
 
@@ -50,11 +58,16 @@ export interface CompletionPhotoInput {
   description?: string
 }
 
-export interface CompletionSignatureInput {
-  customerSignerName: string
-  customerSignatureData: string
+export interface CompletionSignatureInput extends CustomerSignaturePayload {
   technicianSignatureData?: string | null
   saveTechnicianSignature?: boolean
+}
+
+export interface CompletionSignaturesResult {
+  technicianSignatureData?: string | null
+  saveTechnicianSignature?: boolean
+  /** Presente solo si el cliente firmó al cerrar el ticket. */
+  customerSignature?: CustomerSignaturePayload
 }
 
 interface CompletionCostsDialogProps {
@@ -65,16 +78,15 @@ interface CompletionCostsDialogProps {
     technicianWorkMinutes: number,
     costs: CompletionCost[],
     completionPhotos: CompletionPhotoInput[],
-    technicianSignature: {
-      technicianSignatureData?: string | null
-      saveTechnicianSignature?: boolean
-    }
+    signatures: CompletionSignaturesResult
   ) => Promise<void>
   loading?: boolean
   technicianName?: string
   storedTechnicianSignature?: string | null
   canCaptureTechnicianSignature?: boolean
   signaturesEnabled?: boolean
+  /** Contacto del ticket: se propone como nombre de quien firma. */
+  defaultCustomerName?: string | null
 }
 
 const CompletionCostsDialog: React.FC<CompletionCostsDialogProps> = ({
@@ -85,7 +97,8 @@ const CompletionCostsDialog: React.FC<CompletionCostsDialogProps> = ({
   technicianName,
   storedTechnicianSignature,
   canCaptureTechnicianSignature = false,
-  signaturesEnabled = false
+  signaturesEnabled = false,
+  defaultCustomerName
 }) => {
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
@@ -117,6 +130,13 @@ const CompletionCostsDialog: React.FC<CompletionCostsDialogProps> = ({
     string | null
   >(storedTechnicianSignature || null)
   const [technicianSignatureError, setTechnicianSignatureError] = useState('')
+  const [customerPresent, setCustomerPresent] = useState(false)
+  const [customer, setCustomer] = useState<CustomerSigner>({
+    name: defaultCustomerName || '',
+    position: '',
+    signature: null
+  })
+  const [customerErrors, setCustomerErrors] = useState<CustomerSignerErrors>({})
 
   useEffect(() => {
     if (!open) {
@@ -131,8 +151,48 @@ const CompletionCostsDialog: React.FC<CompletionCostsDialogProps> = ({
       setCompletionPhotos([])
       setTechnicianSignatureData(storedTechnicianSignature || null)
       setTechnicianSignatureError('')
+      setCustomerPresent(false)
+      setCustomer({
+        name: defaultCustomerName || '',
+        position: '',
+        signature: null
+      })
+      setCustomerErrors({})
     }
-  }, [open, storedTechnicianSignature])
+  }, [open, storedTechnicianSignature, defaultCustomerName])
+
+  const handleCustomerChange = (changes: Partial<CustomerSigner>) => {
+    setCustomer((prev) => ({ ...prev, ...changes }))
+    setCustomerErrors((prev) => {
+      const next = { ...prev }
+      Object.keys(changes).forEach(
+        (key) => delete next[key as keyof CustomerSigner]
+      )
+      return next
+    })
+  }
+
+  const validateCustomer = (): boolean => {
+    if (!signaturesEnabled || !customerPresent) return true
+    const nextErrors = validateCustomerSigner(customer)
+    setCustomerErrors(nextErrors)
+    return Object.keys(nextErrors).length === 0
+  }
+
+  const buildSignatures = (
+    technicianSignature: string | null
+  ): CompletionSignaturesResult => ({
+    technicianSignatureData: signaturesEnabled ? technicianSignature : null,
+    saveTechnicianSignature:
+      signaturesEnabled &&
+      canCaptureTechnicianSignature &&
+      !storedTechnicianSignature &&
+      Boolean(technicianSignatureData),
+    customerSignature:
+      signaturesEnabled && customerPresent
+        ? toCustomerSignaturePayload(customer)
+        : undefined
+  })
 
   const handleAddCost = () => {
     setCosts([...costs, { name: '', description: '', amount: '' }])
@@ -227,10 +287,13 @@ const CompletionCostsDialog: React.FC<CompletionCostsDialogProps> = ({
     const isWorkValid = validateWorkPerformed()
     const isTimeValid = validateTechnicianWorkMinutes()
     const areCostsValid = validate()
+    const isCustomerValid = validateCustomer()
     const effectiveTechnicianSignature =
       technicianSignatureData || storedTechnicianSignature || null
 
-    if (!isWorkValid || !isTimeValid || !areCostsValid) return
+    if (!isWorkValid || !isTimeValid || !areCostsValid || !isCustomerValid) {
+      return
+    }
     if (signaturesEnabled && !effectiveTechnicianSignature) {
       setTechnicianSignatureError(
         'Debes registrar la firma del técnico para completar el ticket'
@@ -249,16 +312,7 @@ const CompletionCostsDialog: React.FC<CompletionCostsDialogProps> = ({
       Number(technicianWorkMinutes),
       formattedCosts,
       completionPhotos,
-      {
-        technicianSignatureData: signaturesEnabled
-          ? effectiveTechnicianSignature
-          : null,
-        saveTechnicianSignature:
-          signaturesEnabled &&
-          canCaptureTechnicianSignature &&
-          !storedTechnicianSignature &&
-          Boolean(technicianSignatureData)
-      }
+      buildSignatures(effectiveTechnicianSignature)
     )
   }
 
@@ -266,7 +320,9 @@ const CompletionCostsDialog: React.FC<CompletionCostsDialogProps> = ({
     const effectiveTechnicianSignature =
       technicianSignatureData || storedTechnicianSignature || null
 
+    const isCustomerValid = validateCustomer()
     if (!validateWorkPerformed() || !validateTechnicianWorkMinutes()) return
+    if (!isCustomerValid) return
     if (signaturesEnabled && !effectiveTechnicianSignature) {
       setTechnicianSignatureError(
         'Debes registrar la firma del técnico para completar el ticket'
@@ -279,16 +335,7 @@ const CompletionCostsDialog: React.FC<CompletionCostsDialogProps> = ({
       Number(technicianWorkMinutes),
       [],
       completionPhotos,
-      {
-        technicianSignatureData: signaturesEnabled
-          ? effectiveTechnicianSignature
-          : null,
-        saveTechnicianSignature:
-          signaturesEnabled &&
-          canCaptureTechnicianSignature &&
-          !storedTechnicianSignature &&
-          Boolean(technicianSignatureData)
-      }
+      buildSignatures(effectiveTechnicianSignature)
     )
   }
 
@@ -402,7 +449,8 @@ const CompletionCostsDialog: React.FC<CompletionCostsDialogProps> = ({
         )}
       </DialogTitle>
 
-      <DialogContent sx={{ pt: 3 }}>
+      {/* relative: los elementos ocultos (inputs) no deben estirar el diálogo */}
+      <DialogContent sx={{ pt: 3, position: 'relative' }}>
         {/* Alert */}
         <Alert
           severity='info'
@@ -642,8 +690,8 @@ const CompletionCostsDialog: React.FC<CompletionCostsDialogProps> = ({
               </Typography>
             </Box>
             <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
-              La firma del cliente puede registrarse después. Para completar el
-              ticket necesitamos dejar confirmada la firma del técnico.
+              Para completar el ticket necesitamos dejar confirmada la firma del
+              técnico.
             </Typography>
 
             {storedTechnicianSignature ? (
@@ -699,6 +747,56 @@ const CompletionCostsDialog: React.FC<CompletionCostsDialogProps> = ({
                 Este ticket no tiene una firma de técnico disponible. Debes
                 registrar una para poder completarlo.
               </Alert>
+            )}
+          </Paper>
+        )}
+
+        {signaturesEnabled && (
+          <Paper
+            elevation={0}
+            sx={{
+              p: { xs: 2, sm: 3 },
+              mb: 3,
+              borderRadius: '12px',
+              border: `1px solid ${intent.infoSoft}`,
+              backgroundColor: neutral.surfaceAlt
+            }}
+          >
+            <Box display='flex' alignItems='center' gap={1} mb={1}>
+              <Draw sx={{ color: intent.action }} />
+              <Typography
+                variant='h6'
+                fontWeight={600}
+                sx={{ color: neutral.text }}
+              >
+                Firma del cliente
+              </Typography>
+            </Box>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={customerPresent}
+                  onChange={(e) => setCustomerPresent(e.target.checked)}
+                  disabled={loading}
+                />
+              }
+              label='El cliente está presente y va a firmar ahora'
+            />
+            <Typography variant='body2' color='text.secondary'>
+              {customerPresent
+                ? 'Al firmar, los datos del cierre quedan bloqueados. El reporte técnico se puede guardar una vez.'
+                : 'Si no firma ahora, puedes registrar la firma después desde el ticket.'}
+            </Typography>
+            {customerPresent && (
+              <Box sx={{ mt: 2 }}>
+                <CustomerSignatureFields
+                  value={customer}
+                  errors={customerErrors}
+                  onChange={handleCustomerChange}
+                  disabled={loading}
+                  padHeight={isMobile ? 220 : 180}
+                />
+              </Box>
             )}
           </Paper>
         )}
