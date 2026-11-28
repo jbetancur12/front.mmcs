@@ -20,6 +20,7 @@ import { intent, neutral } from 'src/theme/designTokens'
 import {
   CLOCK_META,
   certificateStageLabel,
+  extraCertificates,
   VISIT_STATUS_LABEL,
   clockDetail,
   formatDay,
@@ -143,6 +144,7 @@ const CalibrationVisitCard = ({
     : 0
   const overdue = visit.upload?.state === 'overdue'
   const pendingUpload = !scheduled && uploaded < expectedCertificates
+  const extra = extraCertificates(visit)
 
   return (
     <Paper
@@ -213,6 +215,14 @@ const CalibrationVisitCard = ({
               : `Calibrados: ${visit.quantities.executed} equipos.`}
             {visit.upload ? ` ${clockDetail(visit.upload)}.` : ''}
           </Typography>
+          {extra > 0 && (
+            <Typography
+              variant='body2'
+              sx={{ mt: 0.5, color: intent.warningInk, fontWeight: 600 }}
+            >
+              {`Hay ${extra} ${extra === 1 ? 'certificado' : 'certificados'} de más. Revisa si alguno es de otra visita, se subió por error o faltan equipos por registrar.`}
+            </Typography>
+          )}
         </Box>
       )}
 

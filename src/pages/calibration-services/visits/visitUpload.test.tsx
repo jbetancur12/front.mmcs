@@ -53,6 +53,12 @@ describe('Cargar certificados desde la visita', () => {
     expect(uploadButton()).toBeNull()
   })
 
+  it('avisa cuando hay más certificados de los que pide la visita', () => {
+    show('executed', 5)
+
+    expect(screen.getByText(/Hay 2 certificados de más/)).toBeTruthy()
+  })
+
   it('no se ofrece con todos cargados', () => {
     show('executed', 3)
 

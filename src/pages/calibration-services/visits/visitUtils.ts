@@ -80,6 +80,17 @@ export const certificateStageLabel = (
   return `${stage}: ${CLOCK_META[clock.state].label.toLowerCase()}`
 }
 
+/** Certificados cargados por encima de los que pide una visita ya registrada. */
+export const extraCertificates = (
+  visit: Pick<CalibrationVisit, 'status' | 'quantities'>
+) =>
+  visit.status === 'executed'
+    ? Math.max(
+        visit.quantities.uploaded - visit.quantities.expectedCertificates,
+        0
+      )
+    : 0
+
 export const uploadSummary = (visit: Pick<CalibrationVisit, 'quantities'>) => {
   const { uploaded, expectedCertificates } = visit.quantities
   return expectedCertificates

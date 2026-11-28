@@ -44,14 +44,19 @@ const BUTTON_SX = { bgcolor: brand.main, '&:hover': { bgcolor: brand.hover } }
 interface ReleaseUploadDialogProps {
   open: boolean
   onClose: () => void
-  /** Servicio preelegido (cuando se abre desde un servicio). */
+  /** Servicio desde el que se abre: queda fijo y de él sale el cliente. */
   initialService?: ReleaseServiceOption | null
   /** Corte preelegido (cuando se abre desde el control documental de un corte). */
   initialCutId?: number | null
   /** Código del corte preelegido, para decir a cuál van los PDF. */
   initialCutCode?: string | null
   /** Visita preelegida (cuando se abre desde una visita de la orden). */
-  initialVisit?: { id: number; visitNumber: number } | null
+  initialVisit?: {
+    id: number
+    visitNumber: number
+    /** Certificados que le faltan a la visita; si se eligen más, se avisa. */
+    pending?: number
+  } | null
   /** Se llama cuando termina una carga con al menos un PDF registrado. */
   onUploaded?: () => void
   /** Se llama al pulsar «Listo» después de registrar algo (p. ej. para mostrar lo recién cargado). */
@@ -233,17 +238,17 @@ const ReleaseUploadDialog: React.FC<ReleaseUploadDialogProps> = ({
     setNotices(messages)
   }
 
-  const cutStillApplies = service?.id === initialService?.id
   const missingService = requireService && !service
+  const pending = initialVisit?.pending
+  const tooMany = selecting && pending !== undefined && entries.length > pending
   const send = () => {
     queue.start(
       entries.map((entry) => entry.file),
       {
         serviceId: service?.id ?? null,
         customerId: customer?.id ?? null,
-        // El corte solo vale mientras siga el servicio con el que se abrió.
-        cutId: cutStillApplies ? initialCutId : null,
-        visitId: cutStillApplies ? initialVisit?.id ?? null : null
+        cutId: initialCutId,
+        visitId: initialVisit?.id ?? null
       }
     )
   }
@@ -317,17 +322,18 @@ const ReleaseUploadDialog: React.FC<ReleaseUploadDialogProps> = ({
       <DialogTitle>Cargar certificados</DialogTitle>
       <DialogContent>
         {initialVisit && initialService && (
-          <Alert severity={cutStillApplies ? 'info' : 'warning'} sx={{ mb: 2 }}>
-            {cutStillApplies
-              ? `Quedan en la visita ${initialVisit.visitNumber} de esta orden.`
-              : 'Cambiaste de orden: ya no quedan en la visita desde la que abriste la carga.'}
+          <Alert severity='info' sx={{ mb: 2 }}>
+            {`Quedan en la visita ${initialVisit.visitNumber} de esta orden.`}
+          </Alert>
+        )}
+        {tooMany && (
+          <Alert severity='warning' sx={{ mb: 2 }}>
+            {`Elegiste ${entries.length} PDF y a la visita le ${pending === 1 ? 'falta' : 'faltan'} ${pending}. Revisa que no sobre alguno; los anexos no cuentan. Puedes cargarlos igual.`}
           </Alert>
         )}
         {initialCutId && initialService && (
-          <Alert severity={cutStillApplies ? 'info' : 'warning'} sx={{ mb: 2 }}>
-            {cutStillApplies
-              ? `Los PDF quedarán ligados al corte ${cutLabel} del servicio ${initialService.serviceCode}.`
-              : `Cambiaste de servicio: los PDF ya no quedarán ligados al corte ${cutLabel}.`}
+          <Alert severity='info' sx={{ mb: 2 }}>
+            {`Los PDF quedarán ligados al corte ${cutLabel} del servicio ${initialService.serviceCode}.`}
           </Alert>
         )}
         {!selecting && (
@@ -390,63 +396,77 @@ const ReleaseUploadDialog: React.FC<ReleaseUploadDialogProps> = ({
         {selecting && (
           <>
             <Box sx={{ mb: 2 }}>
-              {!requireService && (
-                <Autocomplete
-                  size='small'
-                  options={customerOptions}
-                  value={customer}
-                  loading={loadingCustomers}
-                  getOptionLabel={(option) => option.nombre}
-                  isOptionEqualToValue={(a, b) => a.id === b.id}
-                  filterOptions={(all) => all}
-                  onChange={(_event, value) => {
-                    setCustomer(value)
-                    // Un servicio de otro cliente ya no sirve con este cliente.
-                    if (
-                      value &&
-                      service?.customerId &&
-                      service.customerId !== value.id
-                    )
-                      setService(null)
-                  }}
-                  onInputChange={(_event, value, reason) => {
-                    if (reason === 'input') setCustomerSearch(value)
-                  }}
-                  noOptionsText='Escribe al menos 2 letras del cliente'
-                  sx={{ mb: 2 }}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label='Cliente'
-                      placeholder='Opcional'
-                      helperText='Si todo el lote es de un cliente, elígelo: los certificados quedan a su nombre y se avisa si algún PDF dice otro cliente.'
+              {initialService ? (
+                <Typography variant='body2'>
+                  Orden: <strong>{initialService.serviceCode}</strong>
+                  {initialService.customerName ? (
+                    <>
+                      {' · Cliente: '}
+                      <strong>{initialService.customerName}</strong>
+                    </>
+                  ) : null}
+                </Typography>
+              ) : (
+                <>
+                  {!requireService && (
+                    <Autocomplete
+                      size='small'
+                      options={customerOptions}
+                      value={customer}
+                      loading={loadingCustomers}
+                      getOptionLabel={(option) => option.nombre}
+                      isOptionEqualToValue={(a, b) => a.id === b.id}
+                      filterOptions={(all) => all}
+                      onChange={(_event, value) => {
+                        setCustomer(value)
+                        // Un servicio de otro cliente ya no sirve con este cliente.
+                        if (
+                          value &&
+                          service?.customerId &&
+                          service.customerId !== value.id
+                        )
+                          setService(null)
+                      }}
+                      onInputChange={(_event, value, reason) => {
+                        if (reason === 'input') setCustomerSearch(value)
+                      }}
+                      noOptionsText='Escribe al menos 2 letras del cliente'
+                      sx={{ mb: 2 }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          label='Cliente'
+                          placeholder='Opcional'
+                          helperText='Si todo el lote es de un cliente, elígelo: los certificados quedan a su nombre y se avisa si algún PDF dice otro cliente.'
+                        />
+                      )}
                     />
                   )}
-                />
-              )}
-              <ReleaseServicePicker
-                value={service}
-                customerId={requireService ? null : customer?.id ?? null}
-                onChange={(option) => {
-                  setService(option)
-                  // Al elegir un servicio, su cliente pasa a ser el del lote.
-                  if (option?.customerId && option.customerName)
-                    setCustomer({
-                      id: option.customerId,
-                      nombre: option.customerName
-                    })
-                }}
-                required={requireService}
-                helperText={
-                  requireService
-                    ? 'Solo salen las órdenes programadas donde estás asignado. El cliente se toma de la orden.'
-                    : 'Opcional. Se busca por SCL, ODS u oferta; si eliges uno, el cliente se toma del servicio.'
-                }
-              />
-              {requireService && service?.customerName && (
-                <Typography variant='body2' sx={{ mt: 1 }}>
-                  Cliente: <strong>{service.customerName}</strong>
-                </Typography>
+                  <ReleaseServicePicker
+                    value={service}
+                    customerId={requireService ? null : customer?.id ?? null}
+                    onChange={(option) => {
+                      setService(option)
+                      // Al elegir un servicio, su cliente pasa a ser el del lote.
+                      if (option?.customerId && option.customerName)
+                        setCustomer({
+                          id: option.customerId,
+                          nombre: option.customerName
+                        })
+                    }}
+                    required={requireService}
+                    helperText={
+                      requireService
+                        ? 'Solo salen las órdenes programadas donde estás asignado. El cliente se toma de la orden.'
+                        : 'Opcional. Se busca por SCL, ODS u oferta; si eliges uno, el cliente se toma del servicio.'
+                    }
+                  />
+                  {requireService && service?.customerName && (
+                    <Typography variant='body2' sx={{ mt: 1 }}>
+                      Cliente: <strong>{service.customerName}</strong>
+                    </Typography>
+                  )}
+                </>
               )}
             </Box>
             <Box

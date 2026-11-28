@@ -27,7 +27,7 @@ interface CalibrationServiceReleaseCertificatesProps {
   /** Con el servicio, se ofrece cargar certificados ya ligados a él. */
   service?: Pick<
     CalibrationService,
-    'id' | 'serviceCode' | 'status' | 'customerId'
+    'id' | 'serviceCode' | 'status' | 'customerId' | 'customer'
   > | null
 }
 
@@ -68,7 +68,7 @@ const UploadForServiceButton = ({
           serviceCode: service.serviceCode,
           status: service.status,
           customerId: service.customerId ?? null,
-          customerName: null,
+          customerName: service.customer?.nombre ?? null,
           certificates: {
             total: summary?.total ?? 0,
             released: summary?.released ?? 0

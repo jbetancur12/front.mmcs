@@ -494,7 +494,7 @@ const CalibrationServiceCutDocumentControlDialog = ({
             serviceCode: service.serviceCode,
             status: service.status,
             customerId: service.customerId ?? null,
-            customerName: null,
+            customerName: service.customer?.nombre ?? null,
             certificates: {
               total: platform.total,
               released: platform.released
