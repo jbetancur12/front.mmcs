@@ -50,6 +50,8 @@ interface ReleaseUploadDialogProps {
   initialCutId?: number | null
   /** Código del corte preelegido, para decir a cuál van los PDF. */
   initialCutCode?: string | null
+  /** Visita preelegida (cuando se abre desde una visita de la orden). */
+  initialVisit?: { id: number; visitNumber: number } | null
   /** Se llama cuando termina una carga con al menos un PDF registrado. */
   onUploaded?: () => void
   /** Se llama al pulsar «Listo» después de registrar algo (p. ej. para mostrar lo recién cargado). */
@@ -110,6 +112,7 @@ const ReleaseUploadDialog: React.FC<ReleaseUploadDialogProps> = ({
   initialService = null,
   initialCutId = null,
   initialCutCode = null,
+  initialVisit = null,
   onUploaded,
   onDone,
   onOpenCertificate,
@@ -239,7 +242,8 @@ const ReleaseUploadDialog: React.FC<ReleaseUploadDialogProps> = ({
         serviceId: service?.id ?? null,
         customerId: customer?.id ?? null,
         // El corte solo vale mientras siga el servicio con el que se abrió.
-        cutId: cutStillApplies ? initialCutId : null
+        cutId: cutStillApplies ? initialCutId : null,
+        visitId: cutStillApplies ? initialVisit?.id ?? null : null
       }
     )
   }
@@ -312,6 +316,13 @@ const ReleaseUploadDialog: React.FC<ReleaseUploadDialogProps> = ({
     >
       <DialogTitle>Cargar certificados</DialogTitle>
       <DialogContent>
+        {initialVisit && initialService && (
+          <Alert severity={cutStillApplies ? 'info' : 'warning'} sx={{ mb: 2 }}>
+            {cutStillApplies
+              ? `Quedan en la visita ${initialVisit.visitNumber} de esta orden.`
+              : 'Cambiaste de orden: ya no quedan en la visita desde la que abriste la carga.'}
+          </Alert>
+        )}
         {initialCutId && initialService && (
           <Alert severity={cutStillApplies ? 'info' : 'warning'} sx={{ mb: 2 }}>
             {cutStillApplies

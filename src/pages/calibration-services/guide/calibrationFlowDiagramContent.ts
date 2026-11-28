@@ -300,9 +300,9 @@ export const FLOW_PHASES: FlowPhase[] = [
         number: '9',
         role: 'metrologist',
         title: 'Carga los PDF de los certificados',
-        text: 'Hasta 50 a la vez. Elige la orden de servicio; solo puede elegir órdenes donde esté asignado.',
+        text: 'Apenas registra la visita, sin esperar corte ni pago. Hasta 50 a la vez; solo en órdenes donde esté asignado.',
         where:
-          'Certificados a liberar, o el botón «Cargar certificados» de la orden',
+          'Pestaña Visitas › «Cargar certificados», o Certificados a liberar',
         automatic:
           'lee de cada PDF el número, el equipo, la serie, el cliente y la fecha; los liga a su visita y señala lo raro (repetido, otro cliente, fecha inválida).',
         state: 'Pendiente de revisión'

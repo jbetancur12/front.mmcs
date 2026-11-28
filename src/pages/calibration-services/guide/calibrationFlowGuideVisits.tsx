@@ -341,12 +341,12 @@ const CERTIFICATES_SECTION: GuideSection = {
   title: 'Certificados a liberar',
   summary:
     'Se cargan los PDF, se revisan, se firman y se liberan al equipo del cliente.',
-  where: 'Menú › Certificados a liberar · Detalle › Cargar certificados',
+  where: 'Visitas › Cargar certificados · Menú › Certificados a liberar',
   steps: [
     <>
-      <b>Cargar certificados</b>: hasta 50 PDF, eligiendo la orden. La
-      plataforma lee sus datos y señala lo raro; quedan{' '}
-      <i>Pendientes de revisión</i>.
+      <b>Cargar certificados</b>: en la visita ya registrada (la orden queda
+      elegida) o desde Certificados a liberar. Hasta 50 PDF, sin esperar corte
+      ni pago; quedan <i>Pendientes de revisión</i>.
     </>,
     <>
       La analista revisa: <b>verifica</b>, <b>pide ajustes</b> (quien cargó sube
