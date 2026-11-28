@@ -28,26 +28,30 @@ import CatalogProductPickerDialog from './CatalogProductPickerDialog'
 import CalibrationServiceSequenceConfigDialog from './CalibrationServiceSequenceConfigDialog'
 import CalibrationServiceCustomerDialog from './CalibrationServiceCustomerDialog'
 import {
+  currencyFormatter,
   CATALOG_PRICE_SOURCE_OPTIONS,
   sectionCardSx,
   SUGGESTED_CATALOG_PRICE_SOURCE,
   tealOutlineSx
 } from './workspace/calibrationServiceWorkspaceConstants'
-import { WORKSPACE_SECTIONS } from './workspace/calibrationServiceWorkspaceSections'
+import {
+  TRACKED_SECTIONS,
+  WORKSPACE_SECTIONS
+} from './workspace/calibrationServiceWorkspaceSections'
 import { getWorkspaceSummary } from './workspace/calibrationServiceWorkspaceSummary'
-import CalibrationServiceWorkspaceSectionTabs from './workspace/CalibrationServiceWorkspaceSectionTabs'
+import QuoteStepTabs from 'src/Components/Common/Quote/QuoteStepTabs'
 import CalibrationServiceWorkspaceCustomerSection from './workspace/CalibrationServiceWorkspaceCustomerSection'
 import CalibrationServiceWorkspaceContactSection from './workspace/CalibrationServiceWorkspaceContactSection'
 import CalibrationServiceWorkspaceTermsSection from './workspace/CalibrationServiceWorkspaceTermsSection'
 import CalibrationServiceWorkspaceCommercialSection from './workspace/CalibrationServiceWorkspaceCommercialSection'
-import CalibrationServiceWorkspaceSummaryCard from './workspace/CalibrationServiceWorkspaceSummaryCard'
-import CalibrationServiceWorkspaceActionBar from './workspace/CalibrationServiceWorkspaceActionBar'
+import QuoteSummaryCard from 'src/Components/Common/Quote/QuoteSummaryCard'
+import QuoteActionBar from 'src/Components/Common/Quote/QuoteActionBar'
 import useCalibrationServiceWorkspaceData from './workspace/useCalibrationServiceWorkspaceData'
 import useCalibrationServiceWorkspaceForm from './workspace/useCalibrationServiceWorkspaceForm'
 import useCalibrationServiceWorkspaceNavigation from './workspace/useCalibrationServiceWorkspaceNavigation'
 import useCalibrationServiceWorkspaceActions from './workspace/useCalibrationServiceWorkspaceActions'
 import useCalibrationServiceWorkspaceCustomerActions from './workspace/useCalibrationServiceWorkspaceCustomerActions'
-import useWorkspaceActionBarBox from './workspace/useWorkspaceActionBarBox'
+import useActionBarBox from 'src/Components/Common/Quote/useActionBarBox'
 import { neutral } from 'src/theme/designTokens'
 
 /** Formulario por pasos para crear o editar la cotización base de un servicio de calibración. */
@@ -107,7 +111,7 @@ const CalibrationServiceWorkspacePage = () => {
     isSubmitting: isSubmittingCustomer,
     handleCustomerDialogSubmit
   } = useCalibrationServiceWorkspaceCustomerActions(form)
-  const { containerRef, actionBarBox } = useWorkspaceActionBarBox(
+  const { containerRef, actionBarBox } = useActionBarBox(
     isPageLoading,
     canAccessWorkspace
   )
@@ -239,7 +243,9 @@ const CalibrationServiceWorkspacePage = () => {
         </Alert>
       ) : null}
 
-      <CalibrationServiceWorkspaceSectionTabs
+      <QuoteStepTabs
+        sections={WORKSPACE_SECTIONS}
+        trackedSections={TRACKED_SECTIONS}
         activeSection={activeSection}
         goToSection={goToSection}
         pendingBySection={summary.pendingBySection}
@@ -344,7 +350,9 @@ const CalibrationServiceWorkspacePage = () => {
         </Grid>
 
         <Grid item xs={12} lg={4}>
-          <CalibrationServiceWorkspaceSummaryCard
+          <QuoteSummaryCard
+            formatValue={currencyFormatter.format}
+            completeText='Cliente, evidencia, ítems y condiciones están completos.'
             summary={summary}
             goToSection={goToSection}
           />
@@ -352,12 +360,13 @@ const CalibrationServiceWorkspacePage = () => {
       </Grid>
 
       {/* Acciones siempre visibles: estado de lo que falta y guardar / enviar */}
-      <CalibrationServiceWorkspaceActionBar
+      <QuoteActionBar
         summary={summary}
         actionBarBox={actionBarBox}
         isSaveDisabled={!canEdit || isBusy || !sequenceConfig?.initialized}
         goToSection={goToSection}
-        handleSave={handleSave}
+        onSaveDraft={() => void handleSave('draft')}
+        onSend={() => void handleSave('pending_approval')}
       />
       <CatalogProductPickerDialog
         open={catalogPickerOpen}

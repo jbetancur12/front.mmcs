@@ -312,6 +312,58 @@ export const PERMISSION_HELP: Record<string, PermissionHelp> = {
     'Compras: parámetros fiscales.'
   ],
 
+  // --- Mantenimiento biomédico
+  'biomedical:quote:view': [
+    'Ver cotizaciones de mantenimiento',
+    'Abrir las cotizaciones de mantenimiento biomédico y su historial.',
+    'Mantenimiento biomédico › Cotizaciones: listado y detalle.'
+  ],
+  'biomedical:quote:create': [
+    'Crear cotizaciones de mantenimiento',
+    'Hacer una cotización nueva o duplicar una existente.',
+    'Mantenimiento biomédico › Cotizaciones: botón «Nueva cotización» y «Duplicar».'
+  ],
+  'biomedical:quote:update': [
+    'Editar cotizaciones de mantenimiento',
+    'Cambiar una cotización mientras está en borrador.',
+    'Mantenimiento biomédico › detalle de la cotización: botón «Editar».'
+  ],
+  'biomedical:quote:workflow': [
+    'Cambiar el estado de la cotización',
+    'Marcarla como enviada, registrar si el cliente aprobó o rechazó, pedir cambios y anularla.',
+    'Mantenimiento biomédico › detalle de la cotización: botones de estado.'
+  ],
+  'biomedical:quote:pdf': [
+    'Descargar el PDF de la cotización',
+    'Generar el documento que se le entrega al cliente.',
+    'Mantenimiento biomédico › listado y detalle: descargar PDF.'
+  ],
+  'biomedical:quote:document_upload': [
+    'Subir la orden de trabajo',
+    'Adjuntar o quitar el PDF o la foto de la orden de trabajo de una cotización aprobada.',
+    'Mantenimiento biomédico › detalle de una cotización aprobada: «Orden de trabajo».'
+  ],
+  'biomedical:service:view': [
+    'Ver el catálogo de servicios',
+    'Consultar los servicios de mantenimiento y sus precios sugeridos.',
+    'Mantenimiento biomédico › Catálogo de servicios.'
+  ],
+  'biomedical:service:manage': [
+    'Gestionar el catálogo de servicios',
+    'Crear, editar y desactivar servicios y sus precios sugeridos, y descargar o cargar el catálogo en Excel.',
+    'Mantenimiento biomédico › Catálogo de servicios y editor de cotizaciones.'
+  ],
+  'biomedical:config:manage': [
+    'Configurar las cotizaciones',
+    'Editar los datos de Cibmedics y Metromedics, las plantillas de términos y configurar el consecutivo por primera vez.',
+    'Mantenimiento biomédico › Configuración.'
+  ],
+  'biomedical:config:sequence_reset': [
+    'Cambiar el consecutivo ya iniciado',
+    'Mover el número de la siguiente cotización cuando ya se está usando (nunca hacia atrás).',
+    'Mantenimiento biomédico › Configuración › Consecutivo.'
+  ],
+
   // --- Venta de equipos
   'sales:quotation:view': [
     'Ver cotizaciones de venta de equipos',

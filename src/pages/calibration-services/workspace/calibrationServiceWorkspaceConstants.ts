@@ -1,5 +1,5 @@
 import { CatalogPriceSource } from './calibrationServiceWorkspaceTypes'
-import { brand, neutral } from 'src/theme/designTokens'
+import { neutral } from 'src/theme/designTokens'
 
 export const REQUEST_CHANNEL_OPTIONS = [
   'En persona',
@@ -42,25 +42,10 @@ export const sectionCardSx = {
   boxShadow: 'none'
 } as const
 
-export const tealButtonSx = {
-  borderRadius: '12px',
-  textTransform: 'none',
-  fontWeight: 600,
-  py: 1.1,
-  bgcolor: brand.main,
-  '&:hover': { bgcolor: brand.hover },
-  '&.Mui-disabled': { bgcolor: neutral.border, color: neutral.textFaint }
-} as const
-
-export const tealOutlineSx = {
-  borderRadius: '12px',
-  textTransform: 'none',
-  fontWeight: 600,
-  py: 1.1,
-  color: brand.hover,
-  borderColor: brand.main,
-  '&:hover': { borderColor: brand.hover, bgcolor: brand.soft }
-} as const
+export {
+  tealButtonSx,
+  tealOutlineSx
+} from 'src/Components/Common/Quote/quoteWorkspace'
 
 export const currencyFormatter = new Intl.NumberFormat('es-CO', {
   style: 'currency',

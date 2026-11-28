@@ -15,6 +15,7 @@ export type FeatureFlagKey =
   | 'new_logo'
   | 'holiday_hat'
   | 'holiday_bow'
+  | 'biomedical_maintenance'
 
 export const FEATURE_FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   release_certificates: false,
@@ -25,7 +26,8 @@ export const FEATURE_FLAG_DEFAULTS: Record<FeatureFlagKey, boolean> = {
   library: true,
   new_logo: false,
   holiday_hat: false,
-  holiday_bow: false
+  holiday_bow: false,
+  biomedical_maintenance: false
 }
 
 const STORAGE_KEY = 'featureFlags'

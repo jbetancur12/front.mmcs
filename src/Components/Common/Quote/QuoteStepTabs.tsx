@@ -1,23 +1,28 @@
 import { Chip, Paper, Stack, Tab, Tabs } from '@mui/material'
 import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutlineOutlined'
-import {
-  TRACKED_SECTIONS,
-  WORKSPACE_SECTIONS
-} from './calibrationServiceWorkspaceSections'
 import { brand, neutral, withAlpha } from 'src/theme/designTokens'
 
-interface CalibrationServiceWorkspaceSectionTabsProps {
+interface QuoteStepTabsProps {
+  sections: ReadonlyArray<{
+    key: string
+    label: string
+    icon: React.ReactElement
+  }>
+  /** Pasos con obligatorios: muestran el visto bueno cuando no les falta nada */
+  trackedSections: readonly number[]
   activeSection: number
   goToSection: (index: number) => void
   pendingBySection: number[]
 }
 
 /** Navegación por pasos con el número de pendientes de cada uno. */
-const CalibrationServiceWorkspaceSectionTabs = ({
+const QuoteStepTabs = ({
+  sections,
+  trackedSections,
   activeSection,
   goToSection,
   pendingBySection
-}: CalibrationServiceWorkspaceSectionTabsProps) => (
+}: QuoteStepTabsProps) => (
   <Paper
     elevation={0}
     sx={{
@@ -52,7 +57,7 @@ const CalibrationServiceWorkspaceSectionTabs = ({
         }
       }}
     >
-      {WORKSPACE_SECTIONS.map((section, index) => (
+      {sections.map((section, index) => (
         <Tab
           key={section.key}
           icon={section.icon}
@@ -77,7 +82,7 @@ const CalibrationServiceWorkspaceSectionTabs = ({
                     }
                   }}
                 />
-              ) : TRACKED_SECTIONS.includes(index) ? (
+              ) : trackedSections.includes(index) ? (
                 <CheckCircleOutlineOutlinedIcon
                   aria-label='Completo'
                   sx={{ fontSize: 16, color: brand.hover }}
@@ -91,4 +96,4 @@ const CalibrationServiceWorkspaceSectionTabs = ({
   </Paper>
 )
 
-export default CalibrationServiceWorkspaceSectionTabs
+export default QuoteStepTabs

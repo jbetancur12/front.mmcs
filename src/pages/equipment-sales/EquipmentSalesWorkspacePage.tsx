@@ -70,7 +70,7 @@ import EquipmentQuotationItemsEditor, {
 import EquipmentSalesCatalogProductPickerDialog from './EquipmentSalesCatalogProductPickerDialog'
 import EquipmentSalesSequenceConfigDialog from './EquipmentSalesSequenceConfigDialog'
 import EquipmentSalesCustomerDialog from './EquipmentSalesCustomerDialog'
-import CalibrationServiceRichTextEditor from '../calibration-services/CalibrationServiceRichTextEditor'
+import RichTextEditor from 'src/Components/Common/RichTextEditor'
 import {
   EQUIPMENT_QUOTE_TERM_KEYS,
   EQUIPMENT_QUOTE_TERM_LABELS,
@@ -1438,7 +1438,7 @@ const EquipmentSalesWorkspacePage = () => {
                               ))}
                             </Box>
                           )}
-                          <CalibrationServiceRichTextEditor
+                          <RichTextEditor
                             value={formState.quoteTerms?.[termKey] || ''}
                             placeholder={`Escribe ${EQUIPMENT_QUOTE_TERM_LABELS[termKey].toLowerCase()}`}
                             onChange={(value) => setQuoteTerm(termKey, value)}

@@ -14,6 +14,81 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
   'assets:life_sheet:view': [
     { path: "/asset-life-sheets", label: "Inventario › Hoja de vida TI", kind: 'screen' }
   ],
+  'biomedical:config:manage': [
+    { path: "/biomedical/settings", label: "Mantenimiento biomédico › Configuración", kind: 'screen' },
+    { path: "/biomedical/quotes", label: "Mantenimiento biomédico › Cotizaciones", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId", label: "Mantenimiento biomédico › Cotizaciones", kind: 'related' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
+    { path: "/biomedical/services", label: "Mantenimiento biomédico › Catálogo de servicios", kind: 'related' }
+  ],
+  'biomedical:config:sequence_reset': [
+    { path: "/biomedical/settings", label: "Mantenimiento biomédico › Configuración", kind: 'action' }
+  ],
+  'biomedical:quote:create': [
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'screen' },
+    { path: "/biomedical/quotes", label: "Mantenimiento biomédico › Cotizaciones", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId", label: "Mantenimiento biomédico › Cotizaciones", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/services", label: "Mantenimiento biomédico › Catálogo de servicios", kind: 'related' },
+    { path: "/biomedical/settings", label: "Mantenimiento biomédico › Configuración", kind: 'related' }
+  ],
+  'biomedical:quote:document_upload': [
+    { path: "/biomedical/quotes/:quoteId", label: "Mantenimiento biomédico › Cotizaciones", kind: 'action' },
+    { path: "/biomedical/quotes", label: "Mantenimiento biomédico › Cotizaciones", kind: 'related' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
+    { path: "/biomedical/services", label: "Mantenimiento biomédico › Catálogo de servicios", kind: 'related' },
+    { path: "/biomedical/settings", label: "Mantenimiento biomédico › Configuración", kind: 'related' }
+  ],
+  'biomedical:quote:pdf': [
+    { path: "/biomedical/quotes", label: "Mantenimiento biomédico › Cotizaciones", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId", label: "Mantenimiento biomédico › Cotizaciones", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
+    { path: "/biomedical/services", label: "Mantenimiento biomédico › Catálogo de servicios", kind: 'related' },
+    { path: "/biomedical/settings", label: "Mantenimiento biomédico › Configuración", kind: 'related' }
+  ],
+  'biomedical:quote:update': [
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'screen' },
+    { path: "/biomedical/quotes/:quoteId", label: "Mantenimiento biomédico › Cotizaciones", kind: 'action' },
+    { path: "/biomedical/quotes", label: "Mantenimiento biomédico › Cotizaciones", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
+    { path: "/biomedical/services", label: "Mantenimiento biomédico › Catálogo de servicios", kind: 'related' },
+    { path: "/biomedical/settings", label: "Mantenimiento biomédico › Configuración", kind: 'related' }
+  ],
+  'biomedical:quote:view': [
+    { path: "/biomedical/quotes", label: "Mantenimiento biomédico › Cotizaciones", kind: 'screen' },
+    { path: "/biomedical/quotes/:quoteId", label: "Mantenimiento biomédico › Cotizaciones", kind: 'screen' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
+    { path: "/biomedical/services", label: "Mantenimiento biomédico › Catálogo de servicios", kind: 'related' },
+    { path: "/biomedical/settings", label: "Mantenimiento biomédico › Configuración", kind: 'related' }
+  ],
+  'biomedical:quote:workflow': [
+    { path: "/biomedical/quotes/:quoteId", label: "Mantenimiento biomédico › Cotizaciones", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'action' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'action' },
+    { path: "/biomedical/quotes", label: "Mantenimiento biomédico › Cotizaciones", kind: 'related' },
+    { path: "/biomedical/services", label: "Mantenimiento biomédico › Catálogo de servicios", kind: 'related' },
+    { path: "/biomedical/settings", label: "Mantenimiento biomédico › Configuración", kind: 'related' }
+  ],
+  'biomedical:service:manage': [
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'action' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'action' },
+    { path: "/biomedical/services", label: "Mantenimiento biomédico › Catálogo de servicios", kind: 'action' },
+    { path: "/biomedical/quotes", label: "Mantenimiento biomédico › Cotizaciones", kind: 'related' },
+    { path: "/biomedical/quotes/:quoteId", label: "Mantenimiento biomédico › Cotizaciones", kind: 'related' },
+    { path: "/biomedical/settings", label: "Mantenimiento biomédico › Configuración", kind: 'related' }
+  ],
+  'biomedical:service:view': [
+    { path: "/biomedical/services", label: "Mantenimiento biomédico › Catálogo de servicios", kind: 'screen' },
+    { path: "/biomedical/quotes", label: "Mantenimiento biomédico › Cotizaciones", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId", label: "Mantenimiento biomédico › Cotizaciones", kind: 'related' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
+    { path: "/biomedical/settings", label: "Mantenimiento biomédico › Configuración", kind: 'related' }
+  ],
   'calibration:adjustment:commercial': [
     { path: "/calibration-services/guia", label: "Servicios de calibración › guia", kind: 'action' },
     { path: "/calibration-services/:serviceId", label: "Servicios de calibración", kind: 'related' },
@@ -451,6 +526,8 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
   ],
   'customers:customer:catalog': [
     { path: "/maintenance", label: "Mantenimiento › Panel de mantenimiento", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
     { path: "/calibraciones/subir-excel", label: "Calibraciones › Subir Excel", kind: 'related' },
     { path: "/calibration-services/:serviceId", label: "Servicios de calibración", kind: 'related' },
     { path: "/calibration-services/:serviceId/edit", label: "Servicios de calibración › Editar", kind: 'related' },
@@ -473,6 +550,8 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
     { path: "/users", label: "Usuarios", kind: 'related' }
   ],
   'customers:customer:create': [
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'action' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'action' },
     { path: "/customers", label: "Empresas", kind: 'action' },
     { path: "/calibraciones/subir-excel", label: "Calibraciones › Subir Excel", kind: 'related' },
     { path: "/calibration-services/:serviceId/edit", label: "Servicios de calibración › Editar", kind: 'related' },
@@ -551,6 +630,8 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
   ],
   'customers:site:manage': [
     { path: "/customers/:id", label: "Empresas", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
     { path: "/calibration-services/:serviceId/edit", label: "Servicios de calibración › Editar", kind: 'related' },
     { path: "/calibration-services/customers", label: "Servicios de calibración › Clientes", kind: 'related' },
     { path: "/calibration-services/new", label: "Servicios de calibración › Nuevo", kind: 'related' },
@@ -998,6 +1079,8 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
   'sales:config:manage': [
     { path: "/equipment-sales", label: "Venta de equipos", kind: 'action' },
     { path: "/equipment-sales/:quotationId", label: "Venta de equipos", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
     { path: "/equipment-sales/:quotationId/edit", label: "Venta de equipos › Editar", kind: 'related' },
     { path: "/equipment-sales/new", label: "Venta de equipos › Nuevo", kind: 'related' },
     { path: "/equipment-sales/products", label: "Venta de equipos › Productos", kind: 'related' }
@@ -1009,6 +1092,8 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
     { path: "/equipment-sales/new", label: "Venta de equipos › Nuevo", kind: 'action' }
   ],
   'sales:product:manage': [
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
     { path: "/equipment-sales", label: "Venta de equipos", kind: 'related' },
     { path: "/equipment-sales/:quotationId", label: "Venta de equipos", kind: 'related' },
     { path: "/equipment-sales/:quotationId/edit", label: "Venta de equipos › Editar", kind: 'related' },
@@ -1018,6 +1103,8 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
   'sales:product:view': [
     { path: "/equipment-sales/products", label: "Venta de equipos › Productos", kind: 'screen' },
     { path: "/equipment-sales", label: "Venta de equipos", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
     { path: "/equipment-sales/:quotationId", label: "Venta de equipos", kind: 'related' },
     { path: "/equipment-sales/:quotationId/edit", label: "Venta de equipos › Editar", kind: 'related' },
     { path: "/equipment-sales/new", label: "Venta de equipos › Nuevo", kind: 'related' }
@@ -1026,11 +1113,15 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
     { path: "/equipment-sales/new", label: "Venta de equipos › Nuevo", kind: 'screen' },
     { path: "/equipment-sales", label: "Venta de equipos", kind: 'action' },
     { path: "/equipment-sales/:quotationId/edit", label: "Venta de equipos › Editar", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
     { path: "/equipment-sales/:quotationId", label: "Venta de equipos", kind: 'related' },
     { path: "/equipment-sales/products", label: "Venta de equipos › Productos", kind: 'related' }
   ],
   'sales:quotation:document_upload': [
     { path: "/equipment-sales/:quotationId", label: "Venta de equipos", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
     { path: "/equipment-sales", label: "Venta de equipos", kind: 'related' },
     { path: "/equipment-sales/:quotationId/edit", label: "Venta de equipos › Editar", kind: 'related' },
     { path: "/equipment-sales/new", label: "Venta de equipos › Nuevo", kind: 'related' },
@@ -1038,6 +1129,8 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
   ],
   'sales:quotation:invoice': [
     { path: "/equipment-sales/:quotationId", label: "Venta de equipos", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
     { path: "/equipment-sales", label: "Venta de equipos", kind: 'related' },
     { path: "/equipment-sales/:quotationId/edit", label: "Venta de equipos › Editar", kind: 'related' },
     { path: "/equipment-sales/new", label: "Venta de equipos › Nuevo", kind: 'related' },
@@ -1045,6 +1138,8 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
   ],
   'sales:quotation:pdf': [
     { path: "/equipment-sales/:quotationId", label: "Venta de equipos", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
     { path: "/equipment-sales", label: "Venta de equipos", kind: 'related' },
     { path: "/equipment-sales/:quotationId/edit", label: "Venta de equipos › Editar", kind: 'related' },
     { path: "/equipment-sales/new", label: "Venta de equipos › Nuevo", kind: 'related' },
@@ -1055,11 +1150,15 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
     { path: "/equipment-sales", label: "Venta de equipos", kind: 'action' },
     { path: "/equipment-sales/:quotationId", label: "Venta de equipos", kind: 'action' },
     { path: "/equipment-sales/new", label: "Venta de equipos › Nuevo", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
     { path: "/equipment-sales/products", label: "Venta de equipos › Productos", kind: 'related' }
   ],
   'sales:quotation:view': [
     { path: "/equipment-sales", label: "Venta de equipos", kind: 'screen' },
     { path: "/equipment-sales/:quotationId", label: "Venta de equipos", kind: 'screen' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
     { path: "/equipment-sales/:quotationId/edit", label: "Venta de equipos › Editar", kind: 'related' },
     { path: "/equipment-sales/new", label: "Venta de equipos › Nuevo", kind: 'related' },
     { path: "/equipment-sales/products", label: "Venta de equipos › Productos", kind: 'related' }
@@ -1067,6 +1166,8 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
   'sales:quotation:workflow': [
     { path: "/equipment-sales", label: "Venta de equipos", kind: 'action' },
     { path: "/equipment-sales/:quotationId", label: "Venta de equipos", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
     { path: "/equipment-sales/:quotationId/edit", label: "Venta de equipos › Editar", kind: 'related' },
     { path: "/equipment-sales/new", label: "Venta de equipos › Nuevo", kind: 'related' },
     { path: "/equipment-sales/products", label: "Venta de equipos › Productos", kind: 'related' }

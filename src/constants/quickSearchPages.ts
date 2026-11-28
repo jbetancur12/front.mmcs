@@ -23,6 +23,14 @@ export interface QuickSearchPage {
 
 export const QUICK_SEARCH_PAGES: QuickSearchPage[] = [
   {
+    label: 'Nueva cotización de mantenimiento',
+    path: '/biomedical/quotes/new',
+    parents: ['Mantenimiento biomédico'],
+    permission: PERMISSIONS.BIOMEDICAL_QUOTE_CREATE,
+    feature: 'biomedical_maintenance',
+    keywords: ['cibmedics', 'oferta', 'biomedico', 'equipos medicos']
+  },
+  {
     label: 'Guía de capacidades',
     path: '/settings/roles/ayuda',
     parents: ['Ajustes', 'Roles y permisos'],

@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react'
 import { Box } from '@mui/material'
 import Quill from 'quill'
 import 'quill/dist/quill.snow.css'
-import '../lms/shared/quill-custom.css'
+import 'src/pages/lms/shared/quill-custom.css'
 
-interface CalibrationServiceRichTextEditorProps {
+interface RichTextEditorProps {
   value: string
   disabled?: boolean
   placeholder?: string
@@ -22,12 +22,12 @@ const quillModules = {
 
 const quillFormats = ['header', 'bold', 'italic', 'underline', 'list']
 
-const CalibrationServiceRichTextEditor = ({
+const RichTextEditor = ({
   value,
   disabled = false,
   placeholder,
   onChange
-}: CalibrationServiceRichTextEditorProps) => {
+}: RichTextEditorProps) => {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const quillRef = useRef<Quill | null>(null)
   const onChangeRef = useRef(onChange)
@@ -59,9 +59,8 @@ const CalibrationServiceRichTextEditor = ({
 
     return () => {
       quillRef.current = null
-      if (host.parentNode === container) {
-        container.removeChild(host)
-      }
+      // Quill pone la barra de herramientas junto al host: hay que quitar ambos
+      container.replaceChildren()
     }
     // Se crea Quill una sola vez; 'value' y 'disabled' los sincronizan los
     // efectos siguientes (recrearlo aquí perdería el cursor y el historial)
@@ -99,4 +98,4 @@ const CalibrationServiceRichTextEditor = ({
   )
 }
 
-export default CalibrationServiceRichTextEditor
+export default RichTextEditor

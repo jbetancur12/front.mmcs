@@ -9,20 +9,24 @@ import {
 import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutlineOutlined'
 import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined'
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined'
-import { currencyFormatter } from './calibrationServiceWorkspaceConstants'
-import { CalibrationServiceWorkspaceSummary } from './calibrationServiceWorkspaceSummary'
+import { QuoteSummary } from './quoteWorkspace'
 import { brand, neutral, intent } from 'src/theme/designTokens'
 
-interface CalibrationServiceWorkspaceSummaryCardProps {
-  summary: CalibrationServiceWorkspaceSummary
+interface QuoteSummaryCardProps {
+  summary: QuoteSummary
+  formatValue: (value: number) => string
+  /** Frase cuando no falta nada */
+  completeText: string
   goToSection: (index: number) => void
 }
 
 /** Resumen económico y lista de lo que falta para guardar o enviar. */
-const CalibrationServiceWorkspaceSummaryCard = ({
+const QuoteSummaryCard = ({
   summary,
+  formatValue,
+  completeText,
   goToSection
-}: CalibrationServiceWorkspaceSummaryCardProps) => {
+}: QuoteSummaryCardProps) => {
   const {
     subtotal,
     taxTotal,
@@ -72,7 +76,7 @@ const CalibrationServiceWorkspaceSummaryCard = ({
                 Subtotal
               </Typography>
               <Typography fontWeight={600} sx={{ color: neutral.text }}>
-                {currencyFormatter.format(subtotal)}
+                {formatValue(subtotal)}
               </Typography>
             </Stack>
             <Stack direction='row' justifyContent='space-between'>
@@ -80,7 +84,7 @@ const CalibrationServiceWorkspaceSummaryCard = ({
                 IVA
               </Typography>
               <Typography fontWeight={600} sx={{ color: neutral.text }}>
-                {currencyFormatter.format(taxTotal)}
+                {formatValue(taxTotal)}
               </Typography>
             </Stack>
             <Stack direction='row' justifyContent='space-between'>
@@ -88,7 +92,7 @@ const CalibrationServiceWorkspaceSummaryCard = ({
                 Descuento
               </Typography>
               <Typography fontWeight={600} sx={{ color: neutral.text }}>
-                {currencyFormatter.format(discountTotal)}
+                {formatValue(discountTotal)}
               </Typography>
             </Stack>
             <Divider />
@@ -108,7 +112,7 @@ const CalibrationServiceWorkspaceSummaryCard = ({
                 fontWeight={800}
                 sx={{ color: brand.ink }}
               >
-                {currencyFormatter.format(grandTotal)}
+                {formatValue(grandTotal)}
               </Typography>
             </Stack>
           </Stack>
@@ -194,7 +198,7 @@ const CalibrationServiceWorkspaceSummaryCard = ({
                   sx={{ color: brand.hover, fontSize: 20, mt: 0.1 }}
                 />
                 <Typography variant='body2' color='text.secondary'>
-                  Cliente, evidencia, ítems y condiciones están completos.
+                  {completeText}
                 </Typography>
               </Stack>
             )}
@@ -209,4 +213,4 @@ const CalibrationServiceWorkspaceSummaryCard = ({
   )
 }
 
-export default CalibrationServiceWorkspaceSummaryCard
+export default QuoteSummaryCard

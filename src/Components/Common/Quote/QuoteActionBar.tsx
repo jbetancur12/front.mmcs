@@ -3,30 +3,31 @@ import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutli
 import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined'
 import SaveOutlinedIcon from '@mui/icons-material/SaveOutlined'
 import SendOutlinedIcon from '@mui/icons-material/SendOutlined'
-import {
-  tealButtonSx,
-  tealOutlineSx
-} from './calibrationServiceWorkspaceConstants'
-import { CalibrationServiceWorkspaceSummary } from './calibrationServiceWorkspaceSummary'
-import { SaveTargetStatus } from './calibrationServiceWorkspaceTypes'
+import { QuoteSummary, tealButtonSx, tealOutlineSx } from './quoteWorkspace'
 import { brand, neutral, intent, withAlpha } from 'src/theme/designTokens'
 
-interface CalibrationServiceWorkspaceActionBarProps {
-  summary: CalibrationServiceWorkspaceSummary
+interface QuoteActionBarProps {
+  summary: QuoteSummary
   actionBarBox: { left: number; width: number } | null
   isSaveDisabled: boolean
   goToSection: (index: number) => void
-  handleSave: (targetStatus: SaveTargetStatus) => Promise<void>
+  onSaveDraft: () => void
+  /** Sin esta acción solo se ofrece guardar el borrador */
+  onSend?: () => void
+  /** Texto del botón principal; en móvil solo se ve la primera parte */
+  sendLabel?: [string, string]
 }
 
 /** Barra fija inferior: estado de lo que falta y botones de guardar / enviar. */
-const CalibrationServiceWorkspaceActionBar = ({
+const QuoteActionBar = ({
   summary,
   actionBarBox,
   isSaveDisabled,
   goToSection,
-  handleSave
-}: CalibrationServiceWorkspaceActionBarProps) => {
+  onSaveDraft,
+  onSend,
+  sendLabel = ['Guardar y enviar', 'cotización']
+}: QuoteActionBarProps) => {
   const { pendingRequirements, pendingForDraft } = summary
 
   return (
@@ -109,32 +110,34 @@ const CalibrationServiceWorkspaceActionBar = ({
           <Button
             variant='outlined'
             startIcon={<SaveOutlinedIcon />}
-            onClick={() => void handleSave('draft')}
+            onClick={onSaveDraft}
             disabled={isSaveDisabled}
             sx={tealOutlineSx}
           >
             Guardar borrador
           </Button>
-          <Button
-            variant='contained'
-            disableElevation
-            startIcon={<SendOutlinedIcon />}
-            onClick={() => void handleSave('pending_approval')}
-            disabled={isSaveDisabled}
-            sx={tealButtonSx}
-          >
-            Guardar y enviar
-            <Box
-              component='span'
-              sx={{ display: { xs: 'none', sm: 'inline' } }}
+          {onSend && (
+            <Button
+              variant='contained'
+              disableElevation
+              startIcon={<SendOutlinedIcon />}
+              onClick={onSend}
+              disabled={isSaveDisabled}
+              sx={tealButtonSx}
             >
-              &nbsp;cotización
-            </Box>
-          </Button>
+              {sendLabel[0]}
+              <Box
+                component='span'
+                sx={{ display: { xs: 'none', sm: 'inline' } }}
+              >
+                &nbsp;{sendLabel[1]}
+              </Box>
+            </Button>
+          )}
         </Stack>
       </Paper>
     </>
   )
 }
 
-export default CalibrationServiceWorkspaceActionBar
+export default QuoteActionBar
