@@ -181,6 +181,7 @@ const CalibrationServiceCutsTab = ({
         serviceId={service.id}
         service={service}
         adjustments={service.adjustments || []}
+        showPrices={!permissions.hideFinancialInfo}
         canCorrectCuts={
           !service.isPaused &&
           service.status !== 'closed' &&

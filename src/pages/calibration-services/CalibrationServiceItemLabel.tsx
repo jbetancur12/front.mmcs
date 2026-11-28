@@ -17,6 +17,21 @@ export const buildServiceItemNumbers = (
   return new Map(sorted.map((item, index) => [item.id, index + 1]))
 }
 
+/**
+ * Ordena líneas que apuntan a un ítem del servicio (p. ej. las de un corte) según
+ * el número de la cotización. Las que no tienen número van al final.
+ */
+export const sortByServiceItemNumber = <T extends { serviceItemId: number }>(
+  lines: T[],
+  numbers: Map<number, number>
+): T[] => {
+  const position = (line: T) =>
+    numbers.get(line.serviceItemId) ?? Number.MAX_SAFE_INTEGER
+  return [...lines].sort(
+    (a, b) => position(a) - position(b) || a.serviceItemId - b.serviceItemId
+  )
+}
+
 /** Texto corto que distingue ítems con el mismo nombre: instrumento, rango e intervalo. */
 export const getServiceItemDetail = (item: ServiceItem): string => {
   const range =

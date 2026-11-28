@@ -4,17 +4,9 @@ import {
   Box,
   Button,
   Chip,
-  Dialog,
-  DialogContent,
-  DialogTitle,
   Grid,
   Paper,
   Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
   Tooltip,
   Typography
 } from '@mui/material'
@@ -30,6 +22,7 @@ import {
 
 import { DetailField } from './CalibrationServiceDetailBlocks'
 import CalibrationServiceCutCorrectionMenu from './CalibrationServiceCutCorrectionMenu'
+import CalibrationServiceCutItemsDialog from './CalibrationServiceCutItemsDialog'
 import { brand, neutral } from 'src/theme/designTokens'
 interface CalibrationServiceCutsPanelProps {
   cuts: CalibrationServiceCut[]
@@ -41,6 +34,8 @@ interface CalibrationServiceCutsPanelProps {
   serviceId?: number | string
   service?: CalibrationService
   canCorrectCuts?: boolean
+  /** Muestra valores en la ventana de ítems (quien puede ver precios). */
+  showPrices?: boolean
   /** Novedades del servicio: sirven para avisar antes del clic que un corte no puede quedar listo para facturar. */
   adjustments?: CalibrationServiceAdjustment[]
   isBusy?: boolean
@@ -95,6 +90,7 @@ const CalibrationServiceCutsPanel = ({
   serviceId,
   service,
   canCorrectCuts = false,
+  showPrices = false,
   adjustments = [],
   isBusy = false,
   onMarkReady,
@@ -400,34 +396,12 @@ const CalibrationServiceCutsPanel = ({
           )
         })}
       </Stack>
-      <Dialog
-        open={!!detailCut}
+      <CalibrationServiceCutItemsDialog
+        cut={detailCut}
+        service={service}
+        showPrices={showPrices}
         onClose={() => setDetailCut(null)}
-        maxWidth='xs'
-        fullWidth
-      >
-        <DialogTitle>Items del corte</DialogTitle>
-        <DialogContent>
-          <Table size='small'>
-            <TableHead>
-              <TableRow>
-                <TableCell>Nombre</TableCell>
-                <TableCell align='right'>Cantidad</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {(detailCut?.items || []).map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell>
-                    {item.serviceItem?.itemName || `Ítem ${item.serviceItemId}`}
-                  </TableCell>
-                  <TableCell align='right'>{item.quantity}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </DialogContent>
-      </Dialog>
+      />
     </>
   )
 }
