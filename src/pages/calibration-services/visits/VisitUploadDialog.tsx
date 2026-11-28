@@ -39,7 +39,14 @@ const VisitUploadDialog = ({ service, visit, onClose }: Props) => {
       open
       onClose={onClose}
       initialService={initialService}
-      initialVisit={visit}
+      initialVisit={{
+        id: visit.id,
+        visitNumber: visit.visitNumber,
+        pending: Math.max(
+          visit.quantities.expectedCertificates - visit.quantities.uploaded,
+          0
+        )
+      }}
       onUploaded={() => {
         void queryClient.invalidateQueries([CALIBRATION_SERVICE_QUERY_KEYS.all])
         void queryClient.invalidateQueries([

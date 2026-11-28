@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import {
   Alert,
-  FormControl,
+  Box,
+  Checkbox,
   FormControlLabel,
-  FormLabel,
-  Radio,
-  RadioGroup,
   Stack,
-  TextField
+  TextField,
+  Typography
 } from '@mui/material'
 import FormDialog from '../../../Components/Common/FormDialog'
 import {
@@ -61,7 +60,7 @@ const buildRows = (visit: CalibrationVisit) =>
 const VisitExecutionDialog = ({ service, visit, onClose }: Props) => {
   const [rows, setRows] = useState<Record<number, Row>>({})
   const [reason, setReason] = useState('')
-  const [finished, setFinished] = useState('')
+  const [finished, setFinished] = useState(false)
   const mutation = useVisitMutation(service.id)
   const { data: serviceVisits } = useServiceVisits(service.id, Boolean(visit))
 
@@ -69,7 +68,7 @@ const VisitExecutionDialog = ({ service, visit, onClose }: Props) => {
     if (visit) {
       setRows(buildRows(visit))
       setReason('')
-      setFinished('')
+      setFinished(false)
     }
   }, [visit])
 
@@ -78,6 +77,7 @@ const VisitExecutionDialog = ({ service, visit, onClose }: Props) => {
   const correcting = visit.status === 'executed'
   // Antes de la fecha final hay que confirmar que la visita ya terminó.
   const beforeEnd = !correcting && visit.endDate > todayKey()
+  const endDay = formatDay(visit.endDate, "d 'de' MMMM")
   const set = (itemId: number, patch: Partial<Row>) =>
     setRows((current) => ({
       ...current,
@@ -86,7 +86,7 @@ const VisitExecutionDialog = ({ service, visit, onClose }: Props) => {
 
   const filled = Object.entries(rows).filter(([, row]) => row.executed !== '')
   const invalid =
-    (beforeEnd && finished !== 'yes') ||
+    (beforeEnd && !finished) ||
     !filled.length ||
     filled.some(([, row]) => {
       const without = Number(row.nonCertifiable) || 0
@@ -132,35 +132,33 @@ const VisitExecutionDialog = ({ service, visit, onClose }: Props) => {
           estén cargados los certificados de todos.
         </Alert>
         {beforeEnd && (
-          <FormControl>
-            <FormLabel id='visit-finished'>
-              {`La visita está programada hasta el ${formatDay(visit.endDate, "d 'de' MMMM")}. ¿Ya terminó?`}
-            </FormLabel>
-            <RadioGroup
-              row
-              aria-labelledby='visit-finished'
-              value={finished}
-              onChange={(event) => setFinished(event.target.value)}
-            >
-              <FormControlLabel
-                value='yes'
-                control={<Radio />}
-                label='Sí, terminó'
-              />
-              <FormControlLabel value='no' control={<Radio />} label='No' />
-            </RadioGroup>
-          </FormControl>
-        )}
-        {finished === 'yes' && (
-          <Alert severity='warning'>
-            La fecha final pasa a hoy y desde hoy corre el plazo para cargar los
-            certificados.
-          </Alert>
-        )}
-        {finished === 'no' && (
-          <Alert severity='info'>
-            Registra la ejecución cuando termine la visita.
-          </Alert>
+          <Box>
+            <Typography variant='body2'>
+              {`La visita está programada hasta el ${endDay}.`}
+            </Typography>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={finished}
+                  onChange={(event) => setFinished(event.target.checked)}
+                />
+              }
+              label='Ya terminó (la fecha final pasa a hoy)'
+            />
+            {finished ? (
+              <Alert severity='warning'>
+                Desde hoy corre el plazo para cargar los certificados.
+              </Alert>
+            ) : (
+              <Typography
+                variant='caption'
+                color='text.secondary'
+                display='block'
+              >
+                {`Podrás registrarla el ${endDay}, o marca que ya terminó.`}
+              </Typography>
+            )}
+          </Box>
         )}
         <VisitItemsPicker
           items={buildPickerItems(service, serviceVisits?.visits, visit.id)}
