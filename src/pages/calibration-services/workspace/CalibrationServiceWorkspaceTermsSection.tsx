@@ -11,7 +11,7 @@ import {
 } from '@mui/material'
 import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined'
 import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined'
-import CalibrationServiceRichTextEditor from '../CalibrationServiceRichTextEditor'
+import RichTextEditor from 'src/Components/Common/RichTextEditor'
 import {
   CALIBRATION_QUOTE_TERM_KEYS,
   CALIBRATION_QUOTE_TERM_LABELS
@@ -99,7 +99,7 @@ const CalibrationServiceWorkspaceTermsSection = ({
                 </Typography>
               </AccordionSummary>
               <AccordionDetails>
-                <CalibrationServiceRichTextEditor
+                <RichTextEditor
                   value={formState.quoteTerms?.[termKey] || ''}
                   disabled={!canEdit || isBusy}
                   placeholder={`Escribe ${CALIBRATION_QUOTE_TERM_LABELS[termKey].toLowerCase()}`}

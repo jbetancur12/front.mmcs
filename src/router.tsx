@@ -38,6 +38,7 @@ import PlatformBillingRoutes from './routes/PlatformBillingRoutes'
 import AssetLifeSheetRoutes from './routes/AssetLifeSheetRoutes'
 import CalibrationServiceRoutes from './routes/CalibrationServiceRoutes'
 import EquipmentSalesRoutes from './routes/EquipmentSalesRoutes'
+import BiomedicalRoutes from './routes/BiomedicalRoutes'
 import ManagementReportRoutes from './routes/ManagementReportRoutes'
 
 function Router() {
@@ -85,6 +86,7 @@ function Router() {
           {AssetLifeSheetRoutes($userStore.rol)}
           {CalibrationServiceRoutes($userStore.rol)}
           {EquipmentSalesRoutes($userStore.rol)}
+          {BiomedicalRoutes($userStore.rol)}
           {ManagementReportRoutes($userStore.rol)}
           {OtherRoutes($userStore.rol)}
         </Route>

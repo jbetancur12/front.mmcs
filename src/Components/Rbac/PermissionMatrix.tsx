@@ -47,6 +47,7 @@ export const RBAC_MODULE_LABELS: Record<string, string> = {
   maintenance: 'Mantenimiento',
   purchases: 'Compras',
   sales: 'Venta de equipos',
+  biomedical: 'Mantenimiento biomédico',
   customers: 'Clientes y módulos',
   laboratory: 'Laboratorio',
   iot: 'IoT',

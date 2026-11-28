@@ -63,7 +63,7 @@ import {
   EquipmentQuotation,
   EquipmentQuotationStatus
 } from '../../types/equipmentSales'
-import CalibrationServiceRichTextEditor from '../calibration-services/CalibrationServiceRichTextEditor'
+import RichTextEditor from 'src/Components/Common/RichTextEditor'
 import {
   EQUIPMENT_QUOTE_TERM_KEYS,
   EQUIPMENT_QUOTE_TERM_LABELS,
@@ -782,7 +782,7 @@ const EquipmentSalesPage = () => {
                   </Typography>
                 </AccordionSummary>
                 <AccordionDetails>
-                  <CalibrationServiceRichTextEditor
+                  <RichTextEditor
                     value={templateTerms[termKey] || ''}
                     placeholder={`Escribe ${EQUIPMENT_QUOTE_TERM_LABELS[termKey].toLowerCase()}`}
                     onChange={(value) => setTerm(termKey, value)}

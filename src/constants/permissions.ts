@@ -152,6 +152,24 @@ export const PERMISSIONS = {
   SALES_CONFIG_MANAGE: 'sales:config:manage',
   /** Cambiar el consecutivo de las cotizaciones de venta ya iniciado */
   SALES_CONFIG_SEQUENCE_RESET: 'sales:config:sequence_reset',
+  /** Ver las cotizaciones de mantenimiento biomédico, sus empresas y plantillas */
+  BIOMEDICAL_QUOTE_VIEW: 'biomedical:quote:view',
+  /** Crear y duplicar cotizaciones de mantenimiento biomédico */
+  BIOMEDICAL_QUOTE_CREATE: 'biomedical:quote:create',
+  /** Editar cotizaciones de mantenimiento biomédico en borrador */
+  BIOMEDICAL_QUOTE_UPDATE: 'biomedical:quote:update',
+  /** Mover una cotización de mantenimiento por el flujo: enviada, aprobada, rechazada, pedir cambios y anular */
+  BIOMEDICAL_QUOTE_WORKFLOW: 'biomedical:quote:workflow',
+  /** Descargar el PDF de una cotización de mantenimiento biomédico */
+  BIOMEDICAL_QUOTE_PDF: 'biomedical:quote:pdf',
+  /** Ver el catálogo de servicios de mantenimiento biomédico */
+  BIOMEDICAL_SERVICE_VIEW: 'biomedical:service:view',
+  /** Crear, editar y desactivar servicios del catálogo de mantenimiento biomédico */
+  BIOMEDICAL_SERVICE_MANAGE: 'biomedical:service:manage',
+  /** Editar las empresas emisoras, las plantillas de términos y configurar por primera vez el consecutivo de mantenimiento biomédico */
+  BIOMEDICAL_CONFIG_MANAGE: 'biomedical:config:manage',
+  /** Cambiar el consecutivo de las cotizaciones de mantenimiento biomédico cuando ya está iniciado */
+  BIOMEDICAL_CONFIG_SEQUENCE_RESET: 'biomedical:config:sequence_reset',
   /** Consultar el catálogo de empresas y sus sedes (lo usan los selectores de cotizaciones, servicios y mapas) */
   CUSTOMERS_CUSTOMER_CATALOG: 'customers:customer:catalog',
   /** Ver la ficha de una empresa. OJO: el controlador NO limita al usuario de una empresa cliente a la suya (pendiente, ver docs/rbac/RUTAS_SOLO_SESION.md) */

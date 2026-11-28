@@ -6,6 +6,7 @@ import {
   AssignmentTurnedInOutlined,
   LocalShippingOutlined,
   BuildOutlined,
+  MedicalServicesOutlined,
   BusinessOutlined,
   Close,
   DashboardOutlined,
@@ -511,6 +512,34 @@ const sidebarItems = ($userStore: UserData) => [
   },
   {
     type: 'dropdown',
+    buttonText: 'Mantenimiento biomédico',
+    roles: [] as string[],
+    permission: [
+      PERMISSIONS.BIOMEDICAL_QUOTE_VIEW,
+      PERMISSIONS.BIOMEDICAL_SERVICE_VIEW
+    ] as readonly PermissionKey[],
+    moduleName: 'Basic',
+    icon: <MedicalServicesOutlined />,
+    menuItems: [
+      {
+        label: 'Cotizaciones',
+        url: 'biomedical/quotes',
+        permission: PERMISSIONS.BIOMEDICAL_QUOTE_VIEW
+      },
+      {
+        label: 'Catálogo de servicios',
+        url: 'biomedical/services',
+        permission: PERMISSIONS.BIOMEDICAL_SERVICE_VIEW
+      },
+      {
+        label: 'Configuración',
+        url: 'biomedical/settings',
+        permission: PERMISSIONS.BIOMEDICAL_CONFIG_MANAGE
+      }
+    ]
+  },
+  {
+    type: 'dropdown',
     buttonText: 'Ajustes',
     // Se ve si el usuario puede abrir al menos una de sus opciones
     roles: [] as string[],
@@ -583,7 +612,13 @@ const SIDEBAR_SECTIONS: {
   },
   {
     title: 'Operación',
-    items: ['Mantenimiento', 'Venta de equipos', 'Compras', 'Flota']
+    items: [
+      'Mantenimiento',
+      'Mantenimiento biomédico',
+      'Venta de equipos',
+      'Compras',
+      'Flota'
+    ]
   },
   {
     title: 'Calidad y personas',
@@ -817,6 +852,13 @@ const SideBar = ({
       !isFeatureOn('management_report') &&
       'to' in item &&
       item.to === '/management-report'
+    ) {
+      return false
+    }
+    // Mantenimiento biomédico oculto mientras la función esté apagada (Ajustes › Funciones)
+    if (
+      !isFeatureOn('biomedical_maintenance') &&
+      item.buttonText === 'Mantenimiento biomédico'
     ) {
       return false
     }

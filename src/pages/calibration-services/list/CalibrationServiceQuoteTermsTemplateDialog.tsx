@@ -11,7 +11,7 @@ import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined'
 import { toast } from 'react-hot-toast'
 import FormDialog from '../../../Components/Common/FormDialog'
 import { CalibrationServiceQuoteTerms } from '../../../types/calibrationService'
-import CalibrationServiceRichTextEditor from '../CalibrationServiceRichTextEditor'
+import RichTextEditor from 'src/Components/Common/RichTextEditor'
 import {
   CALIBRATION_QUOTE_TERM_KEYS,
   CALIBRATION_QUOTE_TERM_LABELS
@@ -134,7 +134,7 @@ const CalibrationServiceQuoteTermsTemplateDialog = ({
               </Stack>
             </AccordionSummary>
             <AccordionDetails>
-              <CalibrationServiceRichTextEditor
+              <RichTextEditor
                 value={terms[termKey] || ''}
                 placeholder={`Escribe ${CALIBRATION_QUOTE_TERM_LABELS[termKey].toLowerCase()}`}
                 onChange={(value) => onChangeTerm(termKey, value)}
