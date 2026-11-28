@@ -162,6 +162,8 @@ export const PERMISSIONS = {
   BIOMEDICAL_QUOTE_WORKFLOW: 'biomedical:quote:workflow',
   /** Descargar el PDF de una cotización de mantenimiento biomédico */
   BIOMEDICAL_QUOTE_PDF: 'biomedical:quote:pdf',
+  /** Subir y quitar la orden de trabajo de una cotización de mantenimiento aprobada */
+  BIOMEDICAL_QUOTE_DOCUMENT_UPLOAD: 'biomedical:quote:document_upload',
   /** Ver el catálogo de servicios de mantenimiento biomédico */
   BIOMEDICAL_SERVICE_VIEW: 'biomedical:service:view',
   /** Crear, editar y desactivar servicios del catálogo de mantenimiento biomédico */

@@ -68,7 +68,9 @@ export const BIOMEDICAL_EVENT_LABELS: Record<string, string> = {
   approve: 'Aprobada por el cliente',
   reject: 'Rechazada por el cliente',
   request_changes: 'Cambios pedidos',
-  cancel: 'Anulada'
+  cancel: 'Anulada',
+  document_added: 'Archivo adjuntado',
+  document_removed: 'Archivo quitado'
 }
 
 export const BIOMEDICAL_CHANNELS = [

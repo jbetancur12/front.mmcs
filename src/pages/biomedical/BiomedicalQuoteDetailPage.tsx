@@ -33,6 +33,7 @@ import {
   useDownloadBiomedicalPdf,
   useDuplicateBiomedicalQuote
 } from 'src/hooks/useBiomedical'
+import WorkOrderCard from './WorkOrderCard'
 import {
   BIOMEDICAL_ACTIONS,
   BIOMEDICAL_CHANNELS,
@@ -230,6 +231,11 @@ const BiomedicalQuoteDetailPage = () => {
             </Button>
           ))}
         </Box>
+      )}
+
+      {/* Arriba, a la mano: aparece al aprobar y se conserva si luego se anula */}
+      {(quote.status === 'approved' || quote.documents.length > 0) && (
+        <WorkOrderCard quote={quote} />
       )}
 
       <Box

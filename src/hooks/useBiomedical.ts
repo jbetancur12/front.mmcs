@@ -271,6 +271,78 @@ export const useSaveBiomedicalService = (
     }
   )
 
+export const useBiomedicalDocumentFile = (
+  quoteId: number,
+  documentId: number
+) =>
+  useQuery(
+    ['biomedical-document', quoteId, documentId],
+    async () =>
+      (
+        await axiosPrivate.get<Blob>(
+          `/biomedical/quotes/${quoteId}/documents/${documentId}/file`,
+          { responseType: 'blob' }
+        )
+      ).data,
+    { refetchOnWindowFocus: false, cacheTime: 0 }
+  )
+
+/** El servidor responde con la cotización actualizada (archivos e historial). */
+export const useUploadBiomedicalDocument = (
+  quoteId: number,
+  onDone: () => void
+) => {
+  const queryClient = useQueryClient()
+  return useSave(
+    async ({ file, notes }: { file: File; notes: string }) => {
+      const body = new FormData()
+      body.append('file', file)
+      body.append('type', 'work_order')
+      body.append('notes', notes)
+      return (
+        await axiosPrivate.post<BiomedicalQuote>(
+          `/biomedical/quotes/${quoteId}/documents`,
+          body,
+          { headers: { 'Content-Type': 'multipart/form-data' } }
+        )
+      ).data
+    },
+    {
+      success: 'Archivo subido',
+      failure: 'No se pudo subir el archivo',
+      invalidate: [],
+      onSaved: (quote) => {
+        queryClient.setQueryData([KEYS.quote, String(quoteId)], quote)
+        onDone()
+      }
+    }
+  )
+}
+
+export const useDeleteBiomedicalDocument = (
+  quoteId: number,
+  onDone: () => void
+) => {
+  const queryClient = useQueryClient()
+  return useSave(
+    async (documentId: number) =>
+      (
+        await axiosPrivate.delete<BiomedicalQuote>(
+          `/biomedical/quotes/${quoteId}/documents/${documentId}`
+        )
+      ).data,
+    {
+      success: 'Archivo quitado',
+      failure: 'No se pudo quitar el archivo',
+      invalidate: [],
+      onSaved: (quote) => {
+        queryClient.setQueryData([KEYS.quote, String(quoteId)], quote)
+        onDone()
+      }
+    }
+  )
+}
+
 export const useDownloadBiomedicalCatalog = () =>
   useMutation(
     async () => {

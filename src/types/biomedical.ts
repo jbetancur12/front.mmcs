@@ -125,6 +125,17 @@ export interface BiomedicalQuoteEvent {
   createdAt: string
 }
 
+export interface BiomedicalDocument {
+  id: number
+  type: 'work_order'
+  fileName: string
+  mimeType: string
+  size: number
+  notes: string | null
+  uploadedByName: string | null
+  createdAt: string
+}
+
 export interface BiomedicalQuoteSummary {
   id: number
   quoteCode: string
@@ -155,6 +166,7 @@ export interface BiomedicalQuote
   internalNotes: string | null
   items: BiomedicalQuoteItem[]
   events: BiomedicalQuoteEvent[]
+  documents: BiomedicalDocument[]
 }
 
 export interface BiomedicalQuoteList {

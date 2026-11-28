@@ -338,6 +338,11 @@ export const PERMISSION_HELP: Record<string, PermissionHelp> = {
     'Generar el documento que se le entrega al cliente.',
     'Mantenimiento biomédico › listado y detalle: descargar PDF.'
   ],
+  'biomedical:quote:document_upload': [
+    'Subir la orden de trabajo',
+    'Adjuntar o quitar el PDF o la foto de la orden de trabajo de una cotización aprobada.',
+    'Mantenimiento biomédico › detalle de una cotización aprobada: «Orden de trabajo».'
+  ],
   'biomedical:service:view': [
     'Ver el catálogo de servicios',
     'Consultar los servicios de mantenimiento y sus precios sugeridos.',
