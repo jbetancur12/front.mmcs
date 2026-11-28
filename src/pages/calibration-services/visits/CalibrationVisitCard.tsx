@@ -11,6 +11,7 @@ import {
   TextField,
   Typography
 } from '@mui/material'
+import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined'
 import {
   CalibrationVisit,
   VisitCertificate
@@ -116,6 +117,8 @@ interface Props {
   onEdit: () => void
   onDueDate: () => void
   onCancel: () => void
+  /** Sin esta función no se ofrece cargar certificados. */
+  onUpload?: () => void
   onMoveCertificate?: CertificateListProps['onMove']
 }
 
@@ -127,6 +130,7 @@ const CalibrationVisitCard = ({
   onEdit,
   onDueDate,
   onCancel,
+  onUpload,
   onMoveCertificate
 }: Props) => {
   const [showCertificates, setShowCertificates] = useState(false)
@@ -138,6 +142,7 @@ const CalibrationVisitCard = ({
     ? Math.min((uploaded / expectedCertificates) * 100, 100)
     : 0
   const overdue = visit.upload?.state === 'overdue'
+  const pendingUpload = !scheduled && uploaded < expectedCertificates
 
   return (
     <Paper
@@ -229,6 +234,16 @@ const CalibrationVisitCard = ({
           useFlexGap
           sx={{ mt: 1.5 }}
         >
+          {onUpload && pendingUpload && (
+            <Button
+              size='small'
+              variant='contained'
+              startIcon={<CloudUploadOutlinedIcon />}
+              onClick={onUpload}
+            >
+              Cargar certificados
+            </Button>
+          )}
           {permissions.execute && (
             <Button
               size='small'

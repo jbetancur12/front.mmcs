@@ -7,6 +7,7 @@ import SignalLoader from 'src/Components/Common/SignalLoader'
 import EmptyState from '../../../Components/Common/EmptyState'
 import { PERMISSIONS } from 'src/constants/permissions'
 import { useCan } from '@utils/functions'
+import { useFeature } from 'src/hooks/useFeatureFlags'
 import {
   useServiceProgress,
   useServiceVisits,
@@ -24,6 +25,7 @@ import CalibrationVisitCard, {
 } from './CalibrationVisitCard'
 import VisitFormDialog from './VisitFormDialog'
 import VisitExecutionDialog from './VisitExecutionDialog'
+import VisitUploadDialog from './VisitUploadDialog'
 import {
   CommitmentDateDialog,
   ServiceDeadlinesDialog,
@@ -93,6 +95,9 @@ const CalibrationVisitsPanel = ({
   const [reasonAction, setReasonAction] = useState<VisitReasonAction | null>(
     null
   )
+  const [uploading, setUploading] = useState<CalibrationVisit | null>(null)
+  const releaseOn = useFeature('release_certificates')
+  const canUpload = useCan(PERMISSIONS.RELEASE_CERTIFICATE_UPLOAD) && releaseOn
   const [deadlinesOpen, setDeadlinesOpen] = useState(false)
   const [commitmentOpen, setCommitmentOpen] = useState(false)
 
@@ -206,6 +211,12 @@ const CalibrationVisitsPanel = ({
           onDueDate={() => setReasonAction({ type: 'due_date', visit })}
           onCancel={() => setReasonAction({ type: 'cancel', visit })}
           onMoveCertificate={move}
+          onUpload={
+            // También con la orden finalizada: cargar no depende del corte ni del pago.
+            canUpload && service.status !== 'cancelled'
+              ? () => setUploading(visit)
+              : undefined
+          }
         />
       ))}
 
@@ -249,6 +260,12 @@ const CalibrationVisitsPanel = ({
         open={deadlinesOpen}
         deadlines={data.deadlines}
         onClose={() => setDeadlinesOpen(false)}
+      />
+
+      <VisitUploadDialog
+        service={service}
+        visit={uploading}
+        onClose={() => setUploading(null)}
       />
     </Stack>
   )

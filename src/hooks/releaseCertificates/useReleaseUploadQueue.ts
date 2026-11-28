@@ -14,6 +14,8 @@ import { RELEASE_QUERY_KEYS } from './useReleaseCertificates'
 interface QueueTarget {
   serviceId?: number | null
   cutId?: number | null
+  /** Visita en la que quedan (al cargar desde una visita). */
+  visitId?: number | null
   /** Cliente de todo el lote (opcional). */
   customerId?: number | null
 }
@@ -45,13 +47,14 @@ export const useReleaseUploadQueue = () => {
 
   const uploadOne = useCallback(
     async (file: File): Promise<ReleaseUploadResult> => {
-      const { serviceId, cutId, customerId } = targetRef.current
+      const { serviceId, cutId, visitId, customerId } = targetRef.current
       const data = new FormData()
       // El servicio va antes de los archivos: el API lo lee del cuerpo del formulario.
       // El cliente y el servicio van antes de los archivos: el API los lee del cuerpo del formulario.
       if (customerId) data.append('customerId', String(customerId))
       if (serviceId) data.append('serviceId', String(serviceId))
       if (serviceId && cutId) data.append('cutId', String(cutId))
+      if (serviceId && visitId) data.append('visitId', String(visitId))
       data.append('files', file)
       const response = await axiosPrivate.post('/release-certificates', data)
       return response.data.results[0]
