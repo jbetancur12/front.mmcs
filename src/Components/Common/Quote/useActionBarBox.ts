@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
  * Posición de la barra de acciones fija: el layout de la app no permite 'sticky',
  * así que se alinea con el contenido del contenedor.
  */
-const useWorkspaceActionBarBox = (
+const useActionBarBox = (
   isPageLoading: boolean,
   canAccessWorkspace: boolean
 ) => {
@@ -39,4 +39,4 @@ const useWorkspaceActionBarBox = (
   return { containerRef, actionBarBox }
 }
 
-export default useWorkspaceActionBarBox
+export default useActionBarBox

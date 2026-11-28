@@ -345,7 +345,7 @@ export const PERMISSION_HELP: Record<string, PermissionHelp> = {
   ],
   'biomedical:service:manage': [
     'Gestionar el catálogo de servicios',
-    'Crear, editar y desactivar servicios y sus precios sugeridos.',
+    'Crear, editar y desactivar servicios y sus precios sugeridos, y descargar o cargar el catálogo en Excel.',
     'Mantenimiento biomédico › Catálogo de servicios y editor de cotizaciones.'
   ],
   'biomedical:config:manage': [

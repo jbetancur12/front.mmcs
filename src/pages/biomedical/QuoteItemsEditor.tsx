@@ -77,9 +77,10 @@ const QuoteItemsEditor = ({ items, onChange }: QuoteItemsEditorProps) => {
             alignItems: 'center',
             py: 1.5,
             borderBottom: `1px solid ${neutral.border}`,
+            // El servicio va en su propia fila: junto al resumen no cabe todo en una
             gridTemplateColumns: {
               xs: 'repeat(2, minmax(0, 1fr))',
-              lg: 'minmax(0, 1fr) 90px 90px 150px 80px 130px 80px'
+              md: '90px 90px minmax(0, 1fr) 80px minmax(0, 1fr) 80px'
             }
           }}
         >
@@ -87,7 +88,7 @@ const QuoteItemsEditor = ({ items, onChange }: QuoteItemsEditorProps) => {
             freeSolo
             disableClearable
             options={services}
-            sx={{ gridColumn: { xs: '1 / -1', lg: 'auto' } }}
+            sx={{ gridColumn: '1 / -1' }}
             getOptionLabel={(option) =>
               typeof option === 'string' ? option : option.name
             }

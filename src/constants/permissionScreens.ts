@@ -59,9 +59,9 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
   ],
   'biomedical:quote:workflow': [
     { path: "/biomedical/quotes/:quoteId", label: "Mantenimiento biomédico › Cotizaciones", kind: 'action' },
+    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'action' },
+    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'action' },
     { path: "/biomedical/quotes", label: "Mantenimiento biomédico › Cotizaciones", kind: 'related' },
-    { path: "/biomedical/quotes/:quoteId/edit", label: "Mantenimiento biomédico › Cotizaciones › Editar", kind: 'related' },
-    { path: "/biomedical/quotes/new", label: "Mantenimiento biomédico › Cotizaciones › Nuevo", kind: 'related' },
     { path: "/biomedical/services", label: "Mantenimiento biomédico › Catálogo de servicios", kind: 'related' },
     { path: "/biomedical/settings", label: "Mantenimiento biomédico › Configuración", kind: 'related' }
   ],

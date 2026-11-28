@@ -8,6 +8,7 @@ import type {
   BiomedicalTerms
 } from 'src/types/biomedical'
 import { BIOMEDICAL_DEFAULT_TAX_RATE } from 'src/constants/biomedical'
+import type { QuoteRequirement } from 'src/Components/Common/Quote/quoteWorkspace'
 
 /** Los números van como texto mientras se escriben */
 export interface ItemRow {
@@ -151,19 +152,55 @@ export const formFromQuote = (quote: BiomedicalQuote): QuoteForm => ({
   )
 })
 
-/** Motivo por el que aún no se puede guardar, o null */
-export const formProblem = (form: QuoteForm): string | null => {
-  if (!form.customerId) return 'Elige el cliente.'
-  const rows = form.items
-  for (let index = 0; index < rows.length; index++) {
-    const row = rows[index]
-    const label = `Ítem ${index + 1}:`
-    if (!row.description.trim()) return `${label} falta la descripción.`
-    if (!(Number(row.visits) >= 1)) return `${label} faltan las visitas.`
-    if (!(Number(row.quantity) >= 1)) return `${label} falta la cantidad.`
-    if (row.unitPrice === '') return `${label} falta el precio.`
-  }
+/** Pasos del editor, en orden */
+export const QUOTE_STEPS = {
+  customer: 0,
+  items: 1,
+  conditions: 2,
+  terms: 3
+} as const
+
+const itemProblem = (row: ItemRow): string | null => {
+  if (!row.description.trim()) return 'falta la descripción'
+  if (!(Number(row.visits) >= 1)) return 'faltan las visitas'
+  if (!(Number(row.quantity) >= 1)) return 'falta la cantidad'
+  if (row.unitPrice === '') return 'falta el precio'
   return null
+}
+
+/** Lo que falta para guardar el borrador (`forDraft`) o para enviarla */
+export const quoteRequirements = (
+  form: QuoteForm,
+  grandTotal: number
+): QuoteRequirement[] => {
+  const missing: QuoteRequirement[] = []
+  if (!form.customerId) {
+    missing.push({
+      key: 'customer',
+      label: 'Elegir el cliente',
+      section: QUOTE_STEPS.customer,
+      forDraft: true
+    })
+  }
+  form.items.forEach((row, index) => {
+    const problem = itemProblem(row)
+    if (!problem) return
+    missing.push({
+      key: `item-${row.key}`,
+      label: `Ítem ${index + 1}: ${problem}`,
+      section: QUOTE_STEPS.items,
+      forDraft: true
+    })
+  })
+  if (!form.items.length || grandTotal <= 0) {
+    missing.push({
+      key: 'total',
+      label: 'Agregar al menos un ítem con valor',
+      section: QUOTE_STEPS.items,
+      forDraft: false
+    })
+  }
+  return missing
 }
 
 export const toPayload = (form: QuoteForm): BiomedicalQuotePayload => ({

@@ -6,16 +6,32 @@ import {
   Box,
   Button,
   Container,
+  Grid,
   MenuItem,
+  Stack,
   TextField,
   Typography
 } from '@mui/material'
 import {
+  ArrowBack,
+  ArrowForward,
+  GroupOutlined,
   MedicalServicesOutlined,
   PersonAdd,
-  Restore
+  ReceiptLongOutlined,
+  RequestQuoteOutlined,
+  Restore,
+  UploadFileOutlined
 } from '@mui/icons-material'
-import FormPage from 'src/Components/Common/FormPage'
+import LmsPageHeader from 'src/Components/lms/admin/LmsPageHeader'
+import QuoteStepTabs from 'src/Components/Common/Quote/QuoteStepTabs'
+import QuoteSummaryCard from 'src/Components/Common/Quote/QuoteSummaryCard'
+import QuoteActionBar from 'src/Components/Common/Quote/QuoteActionBar'
+import useActionBarBox from 'src/Components/Common/Quote/useActionBarBox'
+import {
+  tealOutlineSx,
+  QuoteSummary
+} from 'src/Components/Common/Quote/quoteWorkspace'
 import FormSection from 'src/Components/Common/FormSection'
 import FormDateField from 'src/Components/Common/FormDateField'
 import SignalLoader from 'src/Components/Common/SignalLoader'
@@ -36,8 +52,8 @@ import {
   previewTotals
 } from 'src/utils/biomedical'
 import { useCan } from 'src/utils/functions'
-import { confirmDialog } from 'src/utils/confirm'
 import { notify } from 'src/utils/notify'
+import { confirmDialog } from 'src/utils/confirm'
 import { getApiErrorMessage } from 'src/utils/apiError'
 import type { BiomedicalCustomerSnapshot } from 'src/types/biomedical'
 import type { EquipmentCustomerOption } from 'src/types/equipmentSales'
@@ -45,16 +61,42 @@ import QuoteItemsEditor from './QuoteItemsEditor'
 import TermsEditor from './TermsEditor'
 import {
   EMPTY_CUSTOMER,
+  QUOTE_STEPS,
   QuoteForm,
   emptyForm,
   formFromQuote,
-  formProblem,
   fromTemplate,
+  quoteRequirements,
   toPayload
 } from './quoteForm'
 import { brand, neutral } from 'src/theme/designTokens'
 
 const FULL_ROW = { gridColumn: '1 / -1' }
+
+const STEPS = [
+  {
+    key: 'customer',
+    label: 'Cliente',
+    icon: <GroupOutlined sx={{ fontSize: 18 }} />
+  },
+  {
+    key: 'items',
+    label: 'Ítems cotizados',
+    icon: <RequestQuoteOutlined sx={{ fontSize: 18 }} />
+  },
+  {
+    key: 'conditions',
+    label: 'Condiciones',
+    icon: <ReceiptLongOutlined sx={{ fontSize: 18 }} />
+  },
+  {
+    key: 'terms',
+    label: 'Términos',
+    icon: <UploadFileOutlined sx={{ fontSize: 18 }} />
+  }
+]
+// Pasos con obligatorios
+const TRACKED_STEPS = [QUOTE_STEPS.customer, QUOTE_STEPS.items]
 
 const CUSTOMER_INPUTS: Array<[keyof BiomedicalCustomerSnapshot, string]> = [
   ['name', 'Nombre como sale en la oferta'],
@@ -82,6 +124,7 @@ const BiomedicalQuoteEditorPage = () => {
   const { quoteId } = useParams<{ quoteId: string }>()
   const navigate = useNavigate()
   const canCreateCustomer = useCan(PERMISSIONS.CUSTOMERS_CUSTOMER_CREATE)
+  const canWorkflow = useCan(PERMISSIONS.BIOMEDICAL_QUOTE_WORKFLOW)
 
   const options = useBiomedicalOptions()
   const quote = useBiomedicalQuote(quoteId)
@@ -91,6 +134,8 @@ const BiomedicalQuoteEditorPage = () => {
   // Cambia al aplicar una plantilla, para que los editores se vuelvan a abrir con su texto
   const [termsVersion, setTermsVersion] = useState(0)
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [step, setStep] = useState(0)
+  const { containerRef, actionBarBox } = useActionBarBox(!form, true)
 
   const save = useSaveBiomedicalQuote(quoteId, (saved) =>
     navigate(`/biomedical/quotes/${saved.id}`)
@@ -214,15 +259,34 @@ const BiomedicalQuoteEditorPage = () => {
     setTermsVersion((version) => version + 1)
   }
 
-  const submit = (event?: React.FormEvent) => {
-    event?.preventDefault()
-    const problem = formProblem(form)
-    if (problem) {
-      notify.error(problem)
+  const missingData = quoteRequirements(form, totals.grandTotal)
+  const summary: QuoteSummary = {
+    ...totals,
+    validItemsCount: form.items.filter((row) => row.description.trim()).length,
+    pendingRequirements: missingData,
+    pendingForDraft: missingData.filter((item) => item.forDraft)
+  }
+
+  const goToStep = (index: number) => {
+    setStep(Math.min(Math.max(index, 0), STEPS.length - 1))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const submit = (send: boolean) => {
+    const blocking = send
+      ? summary.pendingRequirements
+      : summary.pendingForDraft
+    if (blocking.length) {
+      notify.error(blocking[0].label)
+      goToStep(blocking[0].section)
       return
     }
-    save.mutate(toPayload(form))
+    save.mutate({ payload: toPayload(form), send })
   }
+
+  const stepProps = (index: number) => ({
+    style: { display: step === index ? undefined : 'none' }
+  })
 
   const textField = (
     field:
@@ -244,306 +308,361 @@ const BiomedicalQuoteEditorPage = () => {
   )
 
   return (
-    <Container maxWidth='xl' sx={{ py: 3 }}>
-      <FormPage
+    <Container maxWidth='xl' sx={{ py: 3 }} ref={containerRef}>
+      <LmsPageHeader
         title={quoteId ? `Editar ${quote.data?.quoteCode}` : 'Nueva cotización'}
         subtitle='Oferta de mantenimiento de equipos biomédicos'
         icon={<MedicalServicesOutlined />}
-        submitLabel={quoteId ? 'Guardar cambios' : 'Crear cotización'}
-        loading={save.isLoading}
-        onSubmit={submit}
-        onCancel={() =>
-          navigate(
-            quoteId ? `/biomedical/quotes/${quoteId}` : '/biomedical/quotes'
-          )
-        }
-        notices={
-          !quoteId && !sequence.initialized ? (
-            <Alert
-              severity='warning'
-              action={
-                <Button onClick={() => navigate('/biomedical/settings')}>
-                  Configurar
-                </Button>
-              }
-            >
-              Falta configurar el consecutivo: aún no se pueden crear
-              cotizaciones.
-            </Alert>
-          ) : undefined
-        }
-      >
-        <Box sx={{ display: 'grid', gap: 3, minWidth: 0 }}>
-          <FormSection
-            title='Encabezado'
-            description='La empresa define logo, NIT, pie de página, datos de pago y textos del PDF.'
+        actions={
+          <Button
+            variant='outlined'
+            startIcon={<ArrowBack />}
+            onClick={() =>
+              navigate(
+                quoteId ? `/biomedical/quotes/${quoteId}` : '/biomedical/quotes'
+              )
+            }
+            sx={tealOutlineSx}
           >
-            <TextField
-              select
-              label='Empresa'
-              value={form.issuerId}
-              onChange={(event) => {
-                const issuerId = Number(event.target.value)
-                const template = templates.find(
-                  (t) => t.issuerId === issuerId && t.isDefault
-                )
-                applyTemplate(
-                  issuerId,
-                  template?.id ?? null,
-                  '¿Cambiar de empresa?'
-                )
-              }}
-            >
-              {issuers.map((item) => (
-                <MenuItem key={item.id} value={item.id}>
-                  {item.name}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              label='Plantilla de términos'
-              value={form.templateId ?? 0}
-              disabled={!issuerTemplates.length}
-              helperText={
-                issuerTemplates.length
-                  ? undefined
-                  : 'Esta empresa aún no tiene plantillas'
-              }
-              onChange={(event) =>
-                applyTemplate(
-                  form.issuerId,
-                  Number(event.target.value) || null,
-                  '¿Cambiar de plantilla?'
-                )
-              }
-            >
-              <MenuItem value={0}>Sin plantilla</MenuItem>
-              {issuerTemplates.map((template) => (
-                <MenuItem key={template.id} value={template.id}>
-                  {template.name}
-                </MenuItem>
-              ))}
-            </TextField>
-            <FormDateField
-              label='Fecha'
-              name='quoteDate'
-              value={form.quoteDate}
-              onChange={(quoteDate) => patch({ quoteDate })}
-            />
-            {missing.length > 0 && (
-              <Alert severity='info' sx={FULL_ROW}>
-                A {issuer?.name} le faltan datos que saldrán vacíos en el PDF:{' '}
-                {missing.join(', ')}.
-              </Alert>
-            )}
-          </FormSection>
+            Volver
+          </Button>
+        }
+      />
 
-          <FormSection title='Cliente'>
-            <Box
-              sx={{ ...FULL_ROW, display: 'flex', gap: 2, flexWrap: 'wrap' }}
-            >
-              <Autocomplete
-                sx={{ flex: '1 1 320px' }}
-                options={customers}
-                value={selectedCustomer}
-                onChange={(_, customer) => pickCustomer(customer)}
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                getOptionLabel={(option) =>
-                  [option.nombre, option.identificacion]
-                    .filter(Boolean)
-                    .join(' · ')
-                }
-                renderOption={(props, option) => (
-                  <li {...props} key={option.id}>
-                    {option.nombre} · {option.identificacion}
-                  </li>
-                )}
-                renderInput={(params) => (
-                  <TextField {...params} label='Cliente' />
-                )}
-              />
-              {canCreateCustomer && (
-                <Button
-                  variant='outlined'
-                  startIcon={<PersonAdd />}
-                  onClick={() => setDialogOpen(true)}
-                >
-                  Nuevo cliente
-                </Button>
-              )}
-            </Box>
-            {form.customerId && (
-              <>
-                {sites.length > 0 && (
-                  <TextField
-                    select
-                    label='Sede'
-                    value={form.customerSite}
-                    onChange={(event) => pickSite(event.target.value)}
-                    InputLabelProps={{ shrink: true }}
-                    SelectProps={{ displayEmpty: true }}
-                  >
-                    <MenuItem value=''>Sin sede</MenuItem>
-                    {[
-                      ...new Set([...sites, form.customerSite].filter(Boolean))
-                    ].map((name) => (
-                      <MenuItem key={name} value={name}>
-                        {name}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                )}
-                {CUSTOMER_INPUTS.map(([field, label]) => (
-                  <TextField
-                    key={field}
-                    label={label}
-                    value={form.customer[field] ?? ''}
-                    onChange={(event) =>
-                      patch({
-                        customer: {
-                          ...form.customer,
-                          [field]: event.target.value
-                        }
-                      })
-                    }
-                  />
-                ))}
-              </>
-            )}
-          </FormSection>
+      {!quoteId && !sequence.initialized && (
+        <Alert
+          severity='warning'
+          sx={{ mb: 3 }}
+          action={
+            <Button onClick={() => navigate('/biomedical/settings')}>
+              Configurar
+            </Button>
+          }
+        >
+          Falta configurar el consecutivo: aún no se pueden crear cotizaciones.
+        </Alert>
+      )}
 
-          <FormSection
-            title='Servicios'
-            description='Subtotal de cada línea: visitas × cantidad × precio unitario.'
-          >
-            <QuoteItemsEditor
-              items={form.items}
-              onChange={(items) => patch({ items })}
-            />
-            <TextField
-              select
-              label='Descuento'
-              value={form.discountType ?? 'none'}
-              onChange={(event) => {
-                const value = event.target.value
-                patch({
-                  discountType:
-                    value === 'percentage' || value === 'amount' ? value : null,
-                  discountValue: ''
-                })
-              }}
-            >
-              <MenuItem value='none'>Sin descuento</MenuItem>
-              <MenuItem value='percentage'>Porcentaje</MenuItem>
-              <MenuItem value='amount'>Valor en pesos</MenuItem>
-            </TextField>
-            {form.discountType ? (
-              <TextField
-                type='number'
-                label={
-                  form.discountType === 'percentage'
-                    ? 'Descuento %'
-                    : 'Descuento en pesos'
-                }
-                value={form.discountValue}
-                onChange={(event) =>
-                  patch({ discountValue: event.target.value })
-                }
-                inputProps={{ min: 0 }}
-              />
-            ) : (
-              <Box />
-            )}
-            <Box
-              component='dl'
-              sx={{
-                m: 0,
-                p: 2,
-                borderRadius: '12px',
-                bgcolor: neutral.surfaceAlt,
-                display: 'grid',
-                gridTemplateColumns: '1fr auto',
-                rowGap: 0.5,
-                fontVariantNumeric: 'tabular-nums',
-                '& dd': { m: 0, textAlign: 'right' }
-              }}
-            >
-              <Typography component='dt'>Total antes de IVA</Typography>
-              <Typography component='dd'>
-                {formatMoney(totals.subtotal)}
-              </Typography>
-              <Typography component='dt'>Descuento</Typography>
-              <Typography component='dd'>
-                {formatMoney(totals.discountTotal)}
-              </Typography>
-              <Typography component='dt'>IVA</Typography>
-              <Typography component='dd'>
-                {formatMoney(totals.taxTotal)}
-              </Typography>
-              <Typography component='dt' fontWeight={700}>
-                Gran total
-              </Typography>
-              <Typography
-                component='dd'
-                fontWeight={700}
-                sx={{ color: brand.ink }}
+      <QuoteStepTabs
+        sections={STEPS}
+        trackedSections={TRACKED_STEPS}
+        activeSection={step}
+        goToSection={goToStep}
+        pendingBySection={STEPS.map(
+          (_, index) =>
+            summary.pendingRequirements.filter((r) => r.section === index)
+              .length
+        )}
+      />
+
+      <Grid container spacing={2.5}>
+        <Grid item xs={12} lg={8}>
+          <Box {...stepProps(QUOTE_STEPS.customer)} sx={{ minWidth: 0 }}>
+            <Stack spacing={3}>
+              <FormSection
+                title='Encabezado'
+                description='La empresa define logo, NIT, pie de página, datos de pago y textos del PDF.'
               >
-                {formatMoney(totals.grandTotal)}
-              </Typography>
-            </Box>
-          </FormSection>
-
-          <FormSection title='Condiciones'>
-            {textField('validityDays', 'Validez de la oferta (días)', {
-              type: 'number'
-            })}
-            {textField('paymentMethod', 'Forma de pago')}
-            {textField('equipmentDeliveryTime', 'Entrega de equipos')}
-            {textField('certificateDeliveryTime', 'Entrega de certificados')}
-            {textField('preparedByName', 'Elaboró', {
-              helperText: 'Si lo dejas vacío, sale tu nombre'
-            })}
-            {textField('preparedByRole', 'Cargo')}
-          </FormSection>
-
-          <FormSection
-            title='Términos y condiciones'
-            description='Los cambios valen solo para esta cotización.'
-          >
-            <Box sx={FULL_ROW}>
-              {form.templateId && (
-                <Button
-                  startIcon={<Restore />}
-                  sx={{ mb: 1, color: brand.ink }}
-                  onClick={() =>
+                <TextField
+                  select
+                  label='Empresa'
+                  value={form.issuerId}
+                  onChange={(event) => {
+                    const issuerId = Number(event.target.value)
+                    const template = templates.find(
+                      (t) => t.issuerId === issuerId && t.isDefault
+                    )
+                    applyTemplate(
+                      issuerId,
+                      template?.id ?? null,
+                      '¿Cambiar de empresa?'
+                    )
+                  }}
+                >
+                  {issuers.map((item) => (
+                    <MenuItem key={item.id} value={item.id}>
+                      {item.name}
+                    </MenuItem>
+                  ))}
+                </TextField>
+                <TextField
+                  select
+                  label='Plantilla de términos'
+                  value={form.templateId ?? 0}
+                  disabled={!issuerTemplates.length}
+                  helperText={
+                    issuerTemplates.length
+                      ? undefined
+                      : 'Esta empresa aún no tiene plantillas'
+                  }
+                  onChange={(event) =>
                     applyTemplate(
                       form.issuerId,
-                      form.templateId,
-                      '¿Restaurar desde la plantilla?'
+                      Number(event.target.value) || null,
+                      '¿Cambiar de plantilla?'
                     )
                   }
                 >
-                  Restaurar desde la plantilla
-                </Button>
-              )}
-              <TermsEditor
-                key={termsVersion}
-                terms={form.terms}
-                onChange={(terms) => patch({ terms })}
+                  <MenuItem value={0}>Sin plantilla</MenuItem>
+                  {issuerTemplates.map((template) => (
+                    <MenuItem key={template.id} value={template.id}>
+                      {template.name}
+                    </MenuItem>
+                  ))}
+                </TextField>
+                <FormDateField
+                  label='Fecha'
+                  name='quoteDate'
+                  value={form.quoteDate}
+                  onChange={(quoteDate) => patch({ quoteDate })}
+                />
+                {missing.length > 0 && (
+                  <Alert severity='info' sx={FULL_ROW}>
+                    A {issuer?.name} le faltan datos que saldrán vacíos en el
+                    PDF: {missing.join(', ')}.
+                  </Alert>
+                )}
+              </FormSection>
+
+              <FormSection title='Cliente'>
+                <Box
+                  sx={{
+                    ...FULL_ROW,
+                    display: 'flex',
+                    gap: 2,
+                    flexWrap: 'wrap'
+                  }}
+                >
+                  <Autocomplete
+                    sx={{ flex: '1 1 320px' }}
+                    options={customers}
+                    value={selectedCustomer}
+                    onChange={(_, customer) => pickCustomer(customer)}
+                    isOptionEqualToValue={(option, value) =>
+                      option.id === value.id
+                    }
+                    getOptionLabel={(option) =>
+                      [option.nombre, option.identificacion]
+                        .filter(Boolean)
+                        .join(' · ')
+                    }
+                    renderOption={(props, option) => (
+                      <li {...props} key={option.id}>
+                        {option.nombre} · {option.identificacion}
+                      </li>
+                    )}
+                    renderInput={(params) => (
+                      <TextField {...params} label='Cliente' />
+                    )}
+                  />
+                  {canCreateCustomer && (
+                    <Button
+                      variant='outlined'
+                      startIcon={<PersonAdd />}
+                      onClick={() => setDialogOpen(true)}
+                    >
+                      Nuevo cliente
+                    </Button>
+                  )}
+                </Box>
+                {form.customerId && (
+                  <>
+                    {sites.length > 0 && (
+                      <TextField
+                        select
+                        label='Sede'
+                        value={form.customerSite}
+                        onChange={(event) => pickSite(event.target.value)}
+                        InputLabelProps={{ shrink: true }}
+                        SelectProps={{ displayEmpty: true }}
+                      >
+                        <MenuItem value=''>Sin sede</MenuItem>
+                        {[
+                          ...new Set(
+                            [...sites, form.customerSite].filter(Boolean)
+                          )
+                        ].map((name) => (
+                          <MenuItem key={name} value={name}>
+                            {name}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                    )}
+                    {CUSTOMER_INPUTS.map(([field, label]) => (
+                      <TextField
+                        key={field}
+                        label={label}
+                        value={form.customer[field] ?? ''}
+                        onChange={(event) =>
+                          patch({
+                            customer: {
+                              ...form.customer,
+                              [field]: event.target.value
+                            }
+                          })
+                        }
+                      />
+                    ))}
+                  </>
+                )}
+              </FormSection>
+            </Stack>
+          </Box>
+
+          <Box {...stepProps(QUOTE_STEPS.items)} sx={{ minWidth: 0 }}>
+            <FormSection
+              title='Servicios'
+              description='Subtotal de cada línea: visitas × cantidad × precio unitario.'
+            >
+              <QuoteItemsEditor
+                items={form.items}
+                onChange={(items) => patch({ items })}
               />
-            </Box>
-            <TextField
-              label='Notas internas (no salen en el PDF)'
-              value={form.internalNotes}
-              onChange={(event) => patch({ internalNotes: event.target.value })}
-              multiline
-              minRows={2}
-              sx={FULL_ROW}
-            />
-          </FormSection>
-        </Box>
-      </FormPage>
+              <TextField
+                select
+                label='Descuento'
+                value={form.discountType ?? 'none'}
+                onChange={(event) => {
+                  const value = event.target.value
+                  patch({
+                    discountType:
+                      value === 'percentage' || value === 'amount'
+                        ? value
+                        : null,
+                    discountValue: ''
+                  })
+                }}
+              >
+                <MenuItem value='none'>Sin descuento</MenuItem>
+                <MenuItem value='percentage'>Porcentaje</MenuItem>
+                <MenuItem value='amount'>Valor en pesos</MenuItem>
+              </TextField>
+              {form.discountType ? (
+                <TextField
+                  type='number'
+                  label={
+                    form.discountType === 'percentage'
+                      ? 'Descuento %'
+                      : 'Descuento en pesos'
+                  }
+                  value={form.discountValue}
+                  onChange={(event) =>
+                    patch({ discountValue: event.target.value })
+                  }
+                  inputProps={{ min: 0 }}
+                />
+              ) : (
+                <Box />
+              )}
+            </FormSection>
+          </Box>
+
+          <Box {...stepProps(QUOTE_STEPS.conditions)} sx={{ minWidth: 0 }}>
+            <FormSection title='Condiciones'>
+              {textField('validityDays', 'Validez de la oferta (días)', {
+                type: 'number'
+              })}
+              {textField('paymentMethod', 'Forma de pago')}
+              {textField('equipmentDeliveryTime', 'Entrega de equipos')}
+              {textField('certificateDeliveryTime', 'Entrega de certificados')}
+              {textField('preparedByName', 'Elaboró', {
+                helperText: 'Si lo dejas vacío, sale tu nombre'
+              })}
+              {textField('preparedByRole', 'Cargo')}
+              <TextField
+                label='Notas internas (no salen en el PDF)'
+                value={form.internalNotes}
+                onChange={(event) =>
+                  patch({ internalNotes: event.target.value })
+                }
+                multiline
+                minRows={2}
+                sx={FULL_ROW}
+              />
+            </FormSection>
+          </Box>
+
+          <Box {...stepProps(QUOTE_STEPS.terms)} sx={{ minWidth: 0 }}>
+            <FormSection
+              title='Términos y condiciones'
+              description='Los cambios valen solo para esta cotización.'
+            >
+              <Box sx={FULL_ROW}>
+                {form.templateId && (
+                  <Button
+                    startIcon={<Restore />}
+                    sx={{ mb: 1, color: brand.ink }}
+                    onClick={() =>
+                      applyTemplate(
+                        form.issuerId,
+                        form.templateId,
+                        '¿Restaurar desde la plantilla?'
+                      )
+                    }
+                  >
+                    Restaurar desde la plantilla
+                  </Button>
+                )}
+                <TermsEditor
+                  key={termsVersion}
+                  terms={form.terms}
+                  onChange={(terms) => patch({ terms })}
+                />
+              </Box>
+            </FormSection>
+          </Box>
+
+          <Stack
+            direction='row'
+            justifyContent='space-between'
+            alignItems='center'
+            spacing={2}
+            sx={{ my: 3 }}
+          >
+            <Button
+              startIcon={<ArrowBack />}
+              onClick={() => goToStep(step - 1)}
+              disabled={step === 0}
+              sx={{ color: neutral.textBody }}
+            >
+              Anterior
+            </Button>
+            {step < STEPS.length - 1 ? (
+              <Button
+                variant='outlined'
+                endIcon={<ArrowForward />}
+                onClick={() => goToStep(step + 1)}
+                sx={tealOutlineSx}
+              >
+                Siguiente: {STEPS[step + 1].label}
+              </Button>
+            ) : (
+              <Typography variant='body2' color='text.secondary'>
+                Último paso: revisa el resumen y guarda la cotización.
+              </Typography>
+            )}
+          </Stack>
+        </Grid>
+
+        <Grid item xs={12} lg={4}>
+          <QuoteSummaryCard
+            summary={summary}
+            formatValue={formatMoney}
+            completeText='Cliente e ítems están completos.'
+            goToSection={goToStep}
+          />
+        </Grid>
+      </Grid>
+
+      <QuoteActionBar
+        summary={summary}
+        actionBarBox={actionBarBox}
+        isSaveDisabled={save.isLoading || (!quoteId && !sequence.initialized)}
+        goToSection={goToStep}
+        onSaveDraft={() => submit(false)}
+        onSend={canWorkflow ? () => submit(true) : undefined}
+        sendLabel={['Guardar y marcar', 'como enviada']}
+      />
 
       <EquipmentSalesCustomerDialog
         open={dialogOpen}

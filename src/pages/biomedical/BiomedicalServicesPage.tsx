@@ -13,13 +13,21 @@ import {
   TextField,
   Tooltip
 } from '@mui/material'
-import { Add, ArrowBack, Edit, Inventory2Outlined } from '@mui/icons-material'
+import {
+  Add,
+  ArrowBack,
+  Edit,
+  FileDownloadOutlined,
+  Inventory2Outlined,
+  UploadFileOutlined
+} from '@mui/icons-material'
 import LmsPageHeader from 'src/Components/lms/admin/LmsPageHeader'
 import DataTable from 'src/Components/Common/DataTable'
 import FormDialog from 'src/Components/Common/FormDialog'
 import {
   BiomedicalServiceInput,
   useBiomedicalServices,
+  useDownloadBiomedicalCatalog,
   useSaveBiomedicalService
 } from 'src/hooks/useBiomedical'
 import { BIOMEDICAL_SERVICE_KIND_LABELS } from 'src/constants/biomedical'
@@ -31,6 +39,7 @@ import type {
   BiomedicalServiceKind
 } from 'src/types/biomedical'
 import { brand, intent } from 'src/theme/designTokens'
+import CatalogImportDialog from './CatalogImportDialog'
 
 const EMPTY: BiomedicalServiceInput = {
   name: '',
@@ -47,6 +56,8 @@ const BiomedicalServicesPage = () => {
   const { data = [], isLoading } = useBiomedicalServices(true)
   const [editing, setEditing] = useState<BiomedicalServiceInput | null>(null)
   const save = useSaveBiomedicalService(() => setEditing(null))
+  const download = useDownloadBiomedicalCatalog()
+  const [importing, setImporting] = useState(false)
 
   const columns = useMemo<MRT_ColumnDef<BiomedicalService>[]>(
     () => [
@@ -104,14 +115,34 @@ const BiomedicalServicesPage = () => {
         icon={<Inventory2Outlined />}
         actions={
           canManage && (
-            <Button
-              variant='contained'
-              startIcon={<Add />}
-              onClick={() => setEditing(EMPTY)}
-              sx={{ bgcolor: brand.main, '&:hover': { bgcolor: brand.hover } }}
-            >
-              Nuevo servicio
-            </Button>
+            <>
+              <Button
+                variant='outlined'
+                startIcon={<FileDownloadOutlined />}
+                disabled={download.isLoading}
+                onClick={() => download.mutate()}
+              >
+                Descargar Excel
+              </Button>
+              <Button
+                variant='outlined'
+                startIcon={<UploadFileOutlined />}
+                onClick={() => setImporting(true)}
+              >
+                Cargar Excel
+              </Button>
+              <Button
+                variant='contained'
+                startIcon={<Add />}
+                onClick={() => setEditing(EMPTY)}
+                sx={{
+                  bgcolor: brand.main,
+                  '&:hover': { bgcolor: brand.hover }
+                }}
+              >
+                Nuevo servicio
+              </Button>
+            </>
           )
         }
       />
@@ -142,6 +173,11 @@ const BiomedicalServicesPage = () => {
             </IconButton>
           </Tooltip>
         )}
+      />
+
+      <CatalogImportDialog
+        open={importing}
+        onClose={() => setImporting(false)}
       />
 
       <FormDialog

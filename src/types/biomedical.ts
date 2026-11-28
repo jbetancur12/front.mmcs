@@ -178,3 +178,17 @@ export interface BiomedicalQuotePayload extends BiomedicalConditions {
   internalNotes: string
   items: Array<Omit<BiomedicalQuoteItem, 'subtotal'>>
 }
+
+export interface BiomedicalCatalogImport {
+  applied: boolean
+  unchanged: number
+  errors: Array<{ row: number; message: string }>
+  create: Array<{ row: number; name: string; price: number }>
+  update: Array<{
+    row: number
+    name: string
+    previousPrice: number
+    price: number
+    fields: string[]
+  }>
+}

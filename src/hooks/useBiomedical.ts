@@ -3,6 +3,7 @@ import { axiosPrivate } from '@utils/api'
 import { notify } from 'src/utils/notify'
 import { getApiErrorMessage, getBlobApiErrorReason } from 'src/utils/apiError'
 import type {
+  BiomedicalCatalogImport,
   BiomedicalIssuer,
   BiomedicalOptions,
   BiomedicalQuote,
@@ -21,6 +22,15 @@ const KEYS = {
   options: 'biomedical-options',
   services: 'biomedical-services'
 } as const
+
+const saveBlob = (data: Blob, fileName: string) => {
+  const url = URL.createObjectURL(data)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  link.click()
+  URL.revokeObjectURL(url)
+}
 
 export interface BiomedicalQuoteFilters {
   page: number
@@ -103,14 +113,24 @@ const useSave = <TInput, TResult>(
   })
 }
 
+/**
+ * Guarda la cotización y, con `send`, la marca como enviada. Si el envío falla la cotización ya quedó
+ * guardada: se avisa y se sigue con el borrador, para no crearla dos veces.
+ */
 export const useSaveBiomedicalQuote = (
   id: string | undefined,
   onSaved: (quote: BiomedicalQuote) => void
 ) => {
   const queryClient = useQueryClient()
-  return useSave(
-    async (payload: BiomedicalQuotePayload) =>
-      (id
+  return useMutation(
+    async ({
+      payload,
+      send
+    }: {
+      payload: BiomedicalQuotePayload
+      send: boolean
+    }) => {
+      const { data: saved } = id
         ? await axiosPrivate.put<BiomedicalQuote>(
             `/biomedical/quotes/${id}`,
             payload
@@ -119,14 +139,40 @@ export const useSaveBiomedicalQuote = (
             '/biomedical/quotes',
             payload
           )
-      ).data,
+      if (!send) return { quote: saved, sendError: null }
+      try {
+        const { data: sent } = await axiosPrivate.post<BiomedicalQuote>(
+          `/biomedical/quotes/${saved.id}/actions/send`,
+          {}
+        )
+        return { quote: sent, sendError: null }
+      } catch (sendError) {
+        return { quote: saved, sendError }
+      }
+    },
     {
-      success: id ? 'Cotización guardada' : 'Cotización creada',
-      failure: 'No se pudo guardar la cotización',
-      invalidate: [KEYS.quotes, KEYS.options],
-      onSaved: (quote) => {
+      onSuccess: ({ quote, sendError }, { send }) => {
+        queryClient.invalidateQueries(KEYS.quotes)
+        queryClient.invalidateQueries(KEYS.options)
         queryClient.setQueryData([KEYS.quote, String(quote.id)], quote)
+        if (sendError) {
+          notify.error(
+            getApiErrorMessage(
+              sendError,
+              'Se guardó como borrador, pero no se pudo marcar como enviada.'
+            )
+          )
+        } else if (send) {
+          notify.success('Cotización guardada y marcada como enviada')
+        } else {
+          notify.success(id ? 'Cotización guardada' : 'Cotización creada')
+        }
         onSaved(quote)
+      },
+      onError: (error) => {
+        notify.error(
+          getApiErrorMessage(error, 'No se pudo guardar la cotización')
+        )
       }
     }
   )
@@ -184,12 +230,7 @@ export const useDownloadBiomedicalPdf = () =>
         `/biomedical/quotes/${id}/pdf`,
         { responseType: 'blob' }
       )
-      const url = URL.createObjectURL(data)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `${quoteCode}.pdf`
-      link.click()
-      URL.revokeObjectURL(url)
+      saveBlob(data, `${quoteCode}.pdf`)
     },
     {
       onError: async (error) => {
@@ -229,6 +270,57 @@ export const useSaveBiomedicalService = (
       onSaved
     }
   )
+
+export const useDownloadBiomedicalCatalog = () =>
+  useMutation(
+    async () => {
+      const { data } = await axiosPrivate.get<Blob>(
+        '/biomedical/services/excel',
+        { responseType: 'blob' }
+      )
+      saveBlob(data, 'catalogo-mantenimiento-biomedico.xlsx')
+    },
+    {
+      onError: async (error) => {
+        const reason = await getBlobApiErrorReason(error)
+        notify.error(
+          reason
+            ? `No se pudo descargar el catálogo: ${reason}`
+            : 'No se pudo descargar el catálogo'
+        )
+      }
+    }
+  )
+
+/** Con `apply` en falso solo revisa el archivo; en verdadero lo guarda. */
+export const useImportBiomedicalCatalog = () => {
+  const queryClient = useQueryClient()
+  return useMutation(
+    async ({ file, apply }: { file: File; apply: boolean }) => {
+      const body = new FormData()
+      body.append('file', file)
+      const { data } = await axiosPrivate.post<BiomedicalCatalogImport>(
+        '/biomedical/services/excel',
+        body,
+        {
+          params: apply ? { apply: true } : undefined,
+          headers: { 'Content-Type': 'multipart/form-data' }
+        }
+      )
+      return data
+    },
+    {
+      onSuccess: (result) => {
+        if (!result.applied) return
+        queryClient.invalidateQueries(KEYS.services)
+        notify.success('Catálogo actualizado')
+      },
+      onError: (error) => {
+        notify.error(getApiErrorMessage(error, 'No se pudo cargar el Excel.'))
+      }
+    }
+  )
+}
 
 export const useSaveBiomedicalIssuer = (onSaved: () => void) =>
   useSave(
