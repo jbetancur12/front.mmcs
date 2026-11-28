@@ -1058,14 +1058,32 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
     { path: "/calibration-services/mobile/:serviceId", label: "Servicios de calibración › Vista móvil", kind: 'related' }
   ],
   'release:certificate:review': [
-    { path: "/calibration-services/guia", label: "Servicios de calibración › guia", kind: 'action' }
+    { path: "/calibration-services/guia", label: "Servicios de calibración › guia", kind: 'action' },
+    { path: "/calibration-services/:serviceId", label: "Servicios de calibración", kind: 'related' },
+    { path: "/calibration-services/mobile/:serviceId", label: "Servicios de calibración › Vista móvil", kind: 'related' }
+  ],
+  'release:certificate:rules': [
+    { path: "/calibration-services/:serviceId", label: "Servicios de calibración", kind: 'related' },
+    { path: "/calibration-services/mobile/:serviceId", label: "Servicios de calibración › Vista móvil", kind: 'related' }
+  ],
+  'release:certificate:sign': [
+    { path: "/calibration-services/:serviceId", label: "Servicios de calibración", kind: 'related' },
+    { path: "/calibration-services/mobile/:serviceId", label: "Servicios de calibración › Vista móvil", kind: 'related' }
   ],
   'release:certificate:upload': [
-    { path: "/calibration-services/guia", label: "Servicios de calibración › guia", kind: 'action' }
+    { path: "/calibration-services/:serviceId", label: "Servicios de calibración", kind: 'action' },
+    { path: "/calibration-services/guia", label: "Servicios de calibración › guia", kind: 'action' },
+    { path: "/calibration-services/mobile/:serviceId", label: "Servicios de calibración › Vista móvil", kind: 'action' }
   ],
   'release:certificate:view': [
     { path: "/certificate-calc", label: "Calibraciones › Certificados calculados", kind: 'screen' },
-    { path: "/release-certificates", label: "Calibraciones › Certificados a liberar", kind: 'screen' }
+    { path: "/release-certificates", label: "Calibraciones › Certificados a liberar", kind: 'screen' },
+    { path: "/calibration-services/:serviceId", label: "Servicios de calibración", kind: 'related' },
+    { path: "/calibration-services/mobile/:serviceId", label: "Servicios de calibración › Vista móvil", kind: 'related' }
+  ],
+  'release:drive:manage': [
+    { path: "/calibration-services/:serviceId", label: "Servicios de calibración", kind: 'related' },
+    { path: "/calibration-services/mobile/:serviceId", label: "Servicios de calibración › Vista móvil", kind: 'related' }
   ],
   'reports:management:view': [
     { path: "/management-report", label: "Reporte gerencial", kind: 'screen' }
