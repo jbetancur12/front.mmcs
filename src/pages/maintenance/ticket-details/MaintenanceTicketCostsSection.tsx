@@ -38,7 +38,7 @@ const MaintenanceTicketCostsSection = ({
   details
 }: MaintenanceTicketCostsSectionProps) => {
   const {
-    isCustomerApprovalLocked,
+    isReportLocked,
     generateTechnicalReportMutation,
     statusChip,
     technicalReportCompletion,
@@ -213,12 +213,12 @@ const MaintenanceTicketCostsSection = ({
         >
           <Box
             display='flex'
+            flexWrap='wrap'
             justifyContent='space-between'
-            alignItems={{ xs: 'flex-start', sm: 'center' }}
-            flexDirection={{ xs: 'column', sm: 'row' }}
+            alignItems='center'
             gap={2}
           >
-            <Box>
+            <Box sx={{ flex: '1 1 260px', minWidth: 0 }}>
               <Typography
                 variant='h6'
                 sx={{ fontWeight: 600, color: neutral.text }}
@@ -263,7 +263,7 @@ const MaintenanceTicketCostsSection = ({
                   />
                 )}
               </Stack>
-              {isCustomerApprovalLocked && (
+              {isReportLocked && (
                 <Alert severity='info' sx={{ mt: 1.5 }}>
                   El cliente ya firmó la conformidad del servicio. El reporte
                   técnico quedó bloqueado para proteger la trazabilidad
@@ -272,12 +272,12 @@ const MaintenanceTicketCostsSection = ({
               )}
             </Box>
 
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+            <Box display='flex' flexWrap='wrap' gap={1.5}>
               <Button
                 variant='outlined'
                 startIcon={<Description />}
                 onClick={() => {
-                  if (isCustomerApprovalLocked) {
+                  if (isReportLocked) {
                     showToast(
                       'El reporte técnico ya no puede editarse después de la firma del cliente',
                       'warning'
@@ -286,7 +286,7 @@ const MaintenanceTicketCostsSection = ({
                   }
                   setTechnicalReportDialogOpen(true)
                 }}
-                disabled={isCustomerApprovalLocked}
+                disabled={isReportLocked}
               >
                 {technicalReport?.updatedAt
                   ? 'Editar reporte'
@@ -300,7 +300,7 @@ const MaintenanceTicketCostsSection = ({
               >
                 PDF técnico
               </Button>
-            </Stack>
+            </Box>
           </Box>
         </Paper>
       )}

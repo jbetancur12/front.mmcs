@@ -57,11 +57,11 @@ const MaintenanceTicketNextStep = ({
     canEditTicket,
     canManageTechnicians,
     canInvoice,
-    isCustomerApprovalLocked,
     hasCustomerSignature,
     technicians,
     technicalReport,
     technicalReportCompletion,
+    isReportLocked,
     updateTicketMutation,
     refetchTicket,
     refetchTimeline,
@@ -130,7 +130,7 @@ const MaintenanceTicketNextStep = ({
   }
 
   const openReport = () => {
-    if (isCustomerApprovalLocked) {
+    if (isReportLocked) {
       showToast(
         'El reporte técnico ya no puede editarse después de la firma del cliente',
         'warning'

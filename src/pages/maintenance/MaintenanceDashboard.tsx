@@ -84,7 +84,8 @@ import MaintenanceTechnicalReportDialog from '../../Components/Maintenance/Maint
 import { maintenanceSignaturesEnabled } from '../../features/maintenanceFlags'
 import type {
   CompletionCost,
-  CompletionPhotoInput
+  CompletionPhotoInput,
+  CompletionSignaturesResult
 } from '../../Components/Maintenance/CompletionCostsDialog'
 
 import { PERMISSIONS } from 'src/constants/permissions'
@@ -397,10 +398,7 @@ const MaintenanceDashboard: React.FC = () => {
     technicianWorkMinutes: number,
     costs: CompletionCost[],
     completionPhotos: CompletionPhotoInput[],
-    technicianSignature: {
-      technicianSignatureData?: string | null
-      saveTechnicianSignature?: boolean
-    }
+    technicianSignature: CompletionSignaturesResult
   ) => {
     if (!selectedTicket) return
 
@@ -457,7 +455,10 @@ const MaintenanceDashboard: React.FC = () => {
 
       await updateTicketMutation.mutateAsync({
         id: selectedTicket.id,
-        data: completionPayload
+        data: {
+          ...completionPayload,
+          ...technicianSignature.customerSignature
+        }
       })
       if (completionPhotos.length > 0) {
         await Promise.all(
@@ -1401,6 +1402,7 @@ const MaintenanceDashboard: React.FC = () => {
           )
         }
         signaturesEnabled={maintenanceSignaturesEnabled}
+        defaultCustomerName={selectedTicket?.customerName}
         loading={
           updateTicketMutation.isLoading ||
           uploadFilesMutation.isLoading ||

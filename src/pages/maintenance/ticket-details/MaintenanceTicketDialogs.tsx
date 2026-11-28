@@ -265,6 +265,7 @@ const MaintenanceTicketDialogs = ({
           )
         }
         signaturesEnabled={maintenanceSignaturesEnabled}
+        defaultCustomerName={ticket?.customerName}
         loading={
           updateTicketMutation.isLoading ||
           uploadFilesMutation.isLoading ||
@@ -293,6 +294,7 @@ const MaintenanceTicketDialogs = ({
           currentCustomerSignerName={
             ticket?.customerSignerName || ticket?.customerName || ''
           }
+          currentCustomerSignerPosition={ticket?.customerSignerPosition}
           currentCustomerSignature={ticket?.customerSignatureData || null}
           canCaptureTechnicianSignature={
             !(

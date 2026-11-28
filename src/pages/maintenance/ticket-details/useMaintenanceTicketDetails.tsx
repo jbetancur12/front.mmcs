@@ -31,7 +31,8 @@ import { maintenanceSignaturesEnabled } from '../../../features/maintenanceFlags
 import type {
   CompletionCost,
   CompletionPhotoInput,
-  CompletionSignatureInput
+  CompletionSignatureInput,
+  CompletionSignaturesResult
 } from '../../../Components/Maintenance/CompletionCostsDialog'
 import useMaintenanceWebSocket from '../../../hooks/useMaintenanceWebSocket'
 import { useStore } from '@nanostores/react'
@@ -131,6 +132,10 @@ const useMaintenanceTicketDetails = () => {
     isLoading: technicalReportLoading,
     refetch: refetchTechnicalReport
   } = useMaintenanceTechnicalReport(ticketId || '')
+  // Con firma del cliente el reporte aún admite su primer guardado
+  const isReportLocked =
+    isCustomerApprovalLocked &&
+    (technicalReportLoading || Boolean(technicalReport?.updatedAt))
   const updateTicketMutation = useUpdateMaintenanceTicket()
   const upsertTechnicalReportMutation = useUpsertMaintenanceTechnicalReport()
   const addCommentMutation = useAddMaintenanceComment()
@@ -245,10 +250,7 @@ const useMaintenanceTicketDetails = () => {
     technicianWorkMinutes: number,
     costs: CompletionCost[],
     completionPhotos: CompletionPhotoInput[],
-    technicianSignature: {
-      technicianSignatureData?: string | null
-      saveTechnicianSignature?: boolean
-    }
+    technicianSignature: CompletionSignaturesResult
   ) => {
     if (!ticket) return
 
@@ -303,7 +305,10 @@ const useMaintenanceTicketDetails = () => {
 
       await updateTicketMutation.mutateAsync({
         id: ticket.id,
-        data: completionPayload
+        data: {
+          ...completionPayload,
+          ...technicianSignature.customerSignature
+        }
       })
       if (completionPhotos.length > 0) {
         await Promise.all(
@@ -409,6 +414,7 @@ const useMaintenanceTicketDetails = () => {
         id: ticket.id,
         data: {
           customerSignerName: signatures.customerSignerName,
+          customerSignerPosition: signatures.customerSignerPosition,
           customerSignatureData: signatures.customerSignatureData,
           technicianSignatureData:
             signatures.technicianSignatureData ||
@@ -463,6 +469,7 @@ const useMaintenanceTicketDetails = () => {
         id: ticket.id,
         data: {
           customerSignerName: null,
+          customerSignerPosition: null,
           customerSignatureData: null
         }
       })
@@ -686,6 +693,7 @@ const useMaintenanceTicketDetails = () => {
     generateServiceInvoiceMutation,
     statusChip,
     technicalReportCompletion,
+    isReportLocked,
     handleSaveEdit,
     handleCompleteWithCosts,
     handleInvoice,

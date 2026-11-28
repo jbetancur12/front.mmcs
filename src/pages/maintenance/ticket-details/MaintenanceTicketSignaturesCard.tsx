@@ -43,12 +43,12 @@ const MaintenanceTicketSignaturesCard = ({
           >
             <Box
               display='flex'
+              flexWrap='wrap'
               justifyContent='space-between'
-              alignItems={{ xs: 'flex-start', sm: 'center' }}
-              flexDirection={{ xs: 'column', sm: 'row' }}
+              alignItems='center'
               gap={2}
             >
-              <Box>
+              <Box sx={{ flex: '1 1 260px', minWidth: 0 }}>
                 <Typography
                   variant='h6'
                   sx={{
@@ -69,9 +69,10 @@ const MaintenanceTicketSignaturesCard = ({
                 </Typography>
                 <Stack
                   direction='row'
+                  flexWrap='wrap'
+                  useFlexGap
                   spacing={1}
                   sx={{ mt: 1.5 }}
-                  flexWrap='wrap'
                 >
                   <Chip
                     size='small'
@@ -92,6 +93,14 @@ const MaintenanceTicketSignaturesCard = ({
                     }
                   />
                 </Stack>
+                {ticket.customerSignatureData && ticket.customerSignerName && (
+                  <Typography variant='body2' sx={{ mt: 1.5 }}>
+                    Firmó {ticket.customerSignerName}
+                    {ticket.customerSignerPosition
+                      ? ` · ${ticket.customerSignerPosition}`
+                      : ''}
+                  </Typography>
+                )}
                 {(ticket.technicianSignedAt || ticket.customerSignedAt) && (
                   <Stack spacing={0.5} sx={{ mt: 1.5 }}>
                     {ticket.technicianSignedAt && (
