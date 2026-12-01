@@ -23,6 +23,22 @@ export interface QuickSearchPage {
 
 export const QUICK_SEARCH_PAGES: QuickSearchPage[] = [
   {
+    label: 'Catálogo de servicios',
+    path: '/biomedical/services',
+    parents: ['Mantenimiento biomédico'],
+    permission: PERMISSIONS.BIOMEDICAL_SERVICE_VIEW,
+    feature: 'biomedical_maintenance',
+    keywords: ['biomedico', 'precios', 'excel', 'cotizacion']
+  },
+  {
+    label: 'Configuración de cotizaciones',
+    path: '/biomedical/settings',
+    parents: ['Mantenimiento biomédico'],
+    permission: PERMISSIONS.BIOMEDICAL_CONFIG_MANAGE,
+    feature: 'biomedical_maintenance',
+    keywords: ['biomedico', 'consecutivo', 'plantillas', 'cibmedics']
+  },
+  {
     label: 'Nueva cotización de mantenimiento',
     path: '/biomedical/quotes/new',
     parents: ['Mantenimiento biomédico'],

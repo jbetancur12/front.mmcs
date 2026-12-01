@@ -511,32 +511,15 @@ const sidebarItems = ($userStore: UserData) => [
     ]
   },
   {
-    type: 'dropdown',
-    buttonText: 'Mantenimiento biomédico',
-    roles: [] as string[],
-    permission: [
-      PERMISSIONS.BIOMEDICAL_QUOTE_VIEW,
-      PERMISSIONS.BIOMEDICAL_SERVICE_VIEW
-    ] as readonly PermissionKey[],
-    moduleName: 'Basic',
+    type: 'link',
+    label: 'Mantenimiento biomédico',
+    to: '/biomedical/quotes',
+    // El catálogo y la configuración se abren desde botones de esta pantalla
+    activePath: '/biomedical',
     icon: <MedicalServicesOutlined />,
-    menuItems: [
-      {
-        label: 'Cotizaciones',
-        url: 'biomedical/quotes',
-        permission: PERMISSIONS.BIOMEDICAL_QUOTE_VIEW
-      },
-      {
-        label: 'Catálogo de servicios',
-        url: 'biomedical/services',
-        permission: PERMISSIONS.BIOMEDICAL_SERVICE_VIEW
-      },
-      {
-        label: 'Configuración',
-        url: 'biomedical/settings',
-        permission: PERMISSIONS.BIOMEDICAL_CONFIG_MANAGE
-      }
-    ]
+    roles: [] as string[],
+    permission: PERMISSIONS.BIOMEDICAL_QUOTE_VIEW,
+    moduleName: 'Basic'
   },
   {
     type: 'dropdown',
@@ -836,13 +819,15 @@ const SideBar = ({
 
   // Un ítem hermano con ruta más específica gana (Entregas cuelga de
   // /calibration-services y no debe encender también a Servicios de calibración).
-  const isLinkActive = (to: string) =>
-    matchesPath(to) &&
+  // `base` es la ruta que enciende el ítem cuando abarca más que su destino.
+  const isLinkActive = (to: string, base = to) =>
+    matchesPath(base) &&
     !sidebarItems($userStore).some(
       (other) =>
         other.type === 'link' &&
         other.to &&
-        other.to.length > to.length &&
+        other.to !== to &&
+        other.to.length > base.length &&
         matchesPath(other.to)
     )
 
@@ -870,7 +855,7 @@ const SideBar = ({
     // Mantenimiento biomédico oculto mientras la función esté apagada (Ajustes › Funciones)
     if (
       !isFeatureOn('biomedical_maintenance') &&
-      item.buttonText === 'Mantenimiento biomédico'
+      item.label === 'Mantenimiento biomédico'
     ) {
       return false
     }
@@ -977,7 +962,7 @@ const SideBar = ({
             label={item.label ?? ''}
             icon={item.icon}
             to={item.to}
-            active={isLinkActive(item.to)}
+            active={isLinkActive(item.to, item.activePath)}
             minimized={minimized}
             onClick={handleLinkClick}
           />

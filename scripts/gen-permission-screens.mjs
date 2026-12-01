@@ -326,9 +326,16 @@ const SEGMENTS = {
   'asset-life-sheets': 'Hojas de vida de activos de TI',
   pdf: 'PDF'
 }
+// Pantallas sin ítem de menú cuyo nombre no sale bien de los segmentos
+const PAGE_LABELS = {
+  '/biomedical/quotes': 'Mantenimiento biomédico › Cotizaciones',
+  '/biomedical/settings': 'Mantenimiento biomédico › Configuración'
+}
 const labelFor = (p) => {
+  if (PAGE_LABELS[p]) return PAGE_LABELS[p]
   if (menuByUrl.has(p)) return menuByUrl.get(p)
   const clean = p.replace(/\/:[^/]+/g, '').replace(/\?/g, '')
+  if (PAGE_LABELS[clean]) return PAGE_LABELS[clean]
   if (menuByUrl.has(clean)) return menuByUrl.get(clean)
   const parts = p.split('/').filter(Boolean)
   const human = parts
