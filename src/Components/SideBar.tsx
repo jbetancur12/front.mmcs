@@ -548,7 +548,9 @@ const sidebarItems = ($userStore: UserData) => [
       PERMISSIONS.RBAC_VIEW,
       PERMISSIONS.CUSTOMERS_MODULE_CATALOG_VIEW,
       PERMISSIONS.SYSTEM_BILLING_VIEW,
-      PERMISSIONS.SYSTEM_FEATURE_FLAGS_MANAGE
+      PERMISSIONS.SYSTEM_FEATURE_FLAGS_MANAGE,
+      PERMISSIONS.SYSTEM_DEPLOYMENTS_VIEW,
+      PERMISSIONS.SYSTEM_RELEASE_NOTES_VIEW
     ] as PermissionKey[],
     moduleName: 'Basic',
     icon: <SettingsOutlined />,
@@ -574,6 +576,11 @@ const sidebarItems = ($userStore: UserData) => [
         permission: PERMISSIONS.SYSTEM_BILLING_VIEW
       },
       {
+        label: 'Novedades',
+        url: 'settings/news',
+        permission: PERMISSIONS.SYSTEM_RELEASE_NOTES_VIEW
+      },
+      {
         label: 'Funciones',
         url: 'settings/features',
         permission: PERMISSIONS.SYSTEM_FEATURE_FLAGS_MANAGE
@@ -582,6 +589,11 @@ const sidebarItems = ($userStore: UserData) => [
         label: 'Colas de envío',
         url: 'settings/queues',
         permission: PERMISSIONS.SYSTEM_QUEUES_VIEW
+      },
+      {
+        label: 'Despliegues',
+        url: 'settings/deployments',
+        permission: PERMISSIONS.SYSTEM_DEPLOYMENTS_VIEW
       }
     ]
   }

@@ -37,6 +37,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm run release:check
       - run: npm run check
       - run: npm run lint
       - run: npm test
@@ -49,6 +50,9 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Historial completo: deploy.sh lista los commits desde el anterior despliegue
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 24

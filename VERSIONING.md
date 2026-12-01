@@ -2,6 +2,8 @@
 
 ## Frontend (`front.mmcs`)
 
+Publicar exige que no queden novedades sin versión (`npm run release:check`). Los comandos `version:*` suben el número y lo asignan a las pendientes de `src/constants/releaseNotes.ts`.
+
 ```
 cd front.mmcs
 git status                                   # sin cambios pendientes
