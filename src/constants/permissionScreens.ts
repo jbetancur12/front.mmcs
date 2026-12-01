@@ -1196,6 +1196,9 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
   'system:billing:view': [
     { path: "/settings/cloud-billing", label: "Ajustes › Facturación de la nube", kind: 'screen' }
   ],
+  'system:deployments:view': [
+    { path: "/settings/deployments", label: "Ajustes › Despliegues", kind: 'screen' }
+  ],
   'system:feature_flags:manage': [
     { path: "/settings/features", label: "Ajustes › Funciones", kind: 'screen' },
     { path: "/calibration-services/:serviceId", label: "Servicios de calibración", kind: 'related' },
@@ -1207,6 +1210,9 @@ export const PERMISSION_SCREENS: Record<string, PermissionScreen[]> = {
   ],
   'system:queues:view': [
     { path: "/settings/queues", label: "Ajustes › Colas de envío", kind: 'screen' }
+  ],
+  'system:release_notes:view': [
+    { path: "/settings/news", label: "Ajustes › Novedades", kind: 'screen' }
   ],
   'system:settings:manage': [
     { path: "/calibraciones/subir-excel", label: "Calibraciones › Subir Excel", kind: 'related' }

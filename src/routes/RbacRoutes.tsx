@@ -7,6 +7,8 @@ const RolesPermissions = lazy(() => import('../pages/Admin/RolesPermissions'))
 const RolesHelp = lazy(() => import('../pages/Admin/RolesHelp'))
 const FeatureFlagsPage = lazy(() => import('../pages/Admin/FeatureFlagsPage'))
 const QueueMonitorPage = lazy(() => import('../pages/Admin/QueueMonitorPage'))
+const DeploymentsPage = lazy(() => import('../pages/Admin/DeploymentsPage'))
+const ReleaseNotesPage = lazy(() => import('../pages/Admin/ReleaseNotesPage'))
 
 /** Panel "Roles y permisos": entra quien el backend dice que tiene `rbac:view`. */
 const RbacRoutes = (role: string[]) => {
@@ -47,6 +49,30 @@ const RbacRoutes = (role: string[]) => {
         }
       >
         <Route path='settings/queues' element={<QueueMonitorPage />} />
+      </Route>
+      {/* Panel de desarrollador: historial de despliegues, solo lectura */}
+      <Route
+        element={
+          <ProtectedRoute
+            isAuthenticated={localStorage.getItem('accessToken') !== null}
+            userRole={role}
+            permission={PERMISSIONS.SYSTEM_DEPLOYMENTS_VIEW}
+          />
+        }
+      >
+        <Route path='settings/deployments' element={<DeploymentsPage />} />
+      </Route>
+      {/* Novedades de la plataforma en lenguaje sencillo */}
+      <Route
+        element={
+          <ProtectedRoute
+            isAuthenticated={localStorage.getItem('accessToken') !== null}
+            userRole={role}
+            permission={PERMISSIONS.SYSTEM_RELEASE_NOTES_VIEW}
+          />
+        }
+      >
+        <Route path='settings/news' element={<ReleaseNotesPage />} />
       </Route>
     </>
   )

@@ -1,0 +1,71 @@
+/**
+ * Novedades de la plataforma en lenguaje sencillo (Ajustes › Novedades). Lo más reciente va primero.
+ * Cómo escribirlas: AGENTS.md, «Novedades para usuarios». Salen publicadas con el despliegue del front.
+ *
+ * Una novedad nueva se escribe con version 'pendiente' y sin fecha. Al preparar la versión
+ * (scripts/update-version.js) recibe el número y la fecha queda en RELEASE_DATES.
+ */
+export type ReleaseNoteKind = 'new' | 'improvement' | 'fix'
+
+export interface ReleaseNote {
+  /** Versión del front en la que salió; `pendiente` si aún no se prepara, `anterior` si es previa a este esquema. */
+  version: string
+  /** Solo en las `anterior`: fecha `yyyy-MM-dd`. */
+  date?: string
+  kind: ReleaseNoteKind
+  /** Módulo, como se llama en el menú. */
+  area: string
+  title: string
+  detail: string
+}
+
+/** Fecha de cada versión, `yyyy-MM-dd`. La agrega scripts/update-version.js. */
+export const RELEASE_DATES: Record<string, string> = {}
+
+export const RELEASE_NOTES: ReleaseNote[] = [
+  {
+    version: 'anterior',
+    date: '2026-11-28',
+    kind: 'new',
+    area: 'Mantenimiento',
+    title: 'El cliente puede firmar al completar el ticket',
+    detail:
+      'Al completar un ticket se puede recoger ahí mismo la firma del cliente, con su nombre y cargo. Es opcional. Enseguida se abre el reporte técnico para llenarlo.'
+  },
+  {
+    version: 'anterior',
+    date: '2026-11-28',
+    kind: 'improvement',
+    area: 'Servicios de calibración',
+    title: 'Ítems del corte listos para facturar',
+    detail:
+      'La ventana de ítems del corte usa el mismo orden y numeración de la cotización y muestra valor unitario, IVA y totales. Se puede copiar cada valor o la tabla completa. Quien no ve precios solo ve número, descripción y cantidad.'
+  },
+  {
+    version: 'anterior',
+    date: '2026-11-26',
+    kind: 'fix',
+    area: 'Usuarios y certificados',
+    title: 'Mensajes más claros cuando algo no se puede hacer',
+    detail:
+      'Si no se puede eliminar, editar o desactivar un usuario, o falla la descarga de un certificado en PDF, ahora se muestra el motivo.'
+  },
+  {
+    version: 'anterior',
+    date: '2026-11-20',
+    kind: 'fix',
+    area: 'Servicios de calibración',
+    title: 'Ya se puede registrar una decisión con la fecha de hoy',
+    detail:
+      'Al aprobar, rechazar o facturar con la fecha del día ya no aparece el aviso de que la fecha está en el futuro.'
+  },
+  {
+    version: 'anterior',
+    date: '2026-11-20',
+    kind: 'fix',
+    area: 'Equipos y Mantenimiento',
+    title: 'Escribir una fecha a mano ya no produce errores',
+    detail:
+      'Al crear un equipo o filtrar tickets por fecha se puede teclear la fecha sin que la pantalla falle mientras está incompleta.'
+  }
+]

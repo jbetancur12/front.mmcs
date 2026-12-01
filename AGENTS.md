@@ -94,6 +94,12 @@ Patrones por tipo de pantalla (extraídos de `/customers`, `/customers/:id` y `/
 - Un solo verde de marca: turquesa `brand.*`. El esmeralda (`detail.from/to`) existe únicamente en el degradado del banner de las fichas de detalle; en cualquier otro sitio (acentos, bordes, indicadores) se usa `brand.*`, y los verdes de éxito son `intent.success*`.
 - `/settings` (Usuarios y roles) ya sigue el patrón de listado: `Container xl`, `LmsPageHeader`, botón turquesa en el encabezado y foco de búsqueda/hover turquesa. Deuda restante: grises de Tailwind (`#374151`, `#6b7280`) en búsqueda y filtros. Pantallas que aún usan `Container` angosto (`lg`/`md`) y desaprovechan pantallas grandes: `Certificates`, `Profile`, `MaintenanceTracking`, `CalibrationChamberView`.
 
+## Novedades para usuarios (obligatorio)
+
+Todo cambio que un usuario pueda notar (pantalla nueva, mejora o arreglo) agrega en el mismo cambio una entrada al inicio de `src/constants/releaseNotes.ts` (Ajustes › Novedades: admin, super_admin y developer). Se escribe para alguien no técnico: qué puede hacer ahora o qué dejó de fallar, sin nombres de archivos, rutas, permisos ni términos de programación, y sin datos de clientes ni de seguridad. No se anuncia lo que está detrás de una función apagada ni lo interno (refactor, pruebas, dependencias). Si el cambio es solo del API, la entrada va igual en el front. Se escribe con `version: 'pendiente'` y sin fecha. También se agrega al encender o dar por estable una función que estaba apagada. Al entregar, di qué entrada agregaste (para que la persona la revise) o por qué no hacía falta.
+
+**Preparar la versión** (cuando la persona lo pida, antes de publicar; `deploy.sh` y el workflow fallan con novedades pendientes, `npm run release:check`): con el repo limpio, `npm run version:minor` si hay algo nuevo o `version:patch` si solo hay arreglos y mejoras. Sube el número del menú, se lo asigna a las pendientes y anota la fecha. Muestra la lista para que la persona la revise antes del commit. No escribas números de versión a mano en las novedades.
+
 ## LMS / integración con el backend
 
 - Sigue `../.claude/lms/assignments-integration-analysis.md` al implementar tareas LMS y actualízalo si cambia la integración.

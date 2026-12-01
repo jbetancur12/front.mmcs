@@ -21,6 +21,7 @@
     "colors:migrate": "node scripts/migrate-colors.mjs",
     "preview": "vite preview",
     "prepare": "husky install",
+    "release:check": "node scripts/release-notes.mjs --check",
     "version:patch": "node scripts/update-version.js patch",
     "version:minor": "node scripts/update-version.js minor",
     "version:major": "node scripts/update-version.js major",

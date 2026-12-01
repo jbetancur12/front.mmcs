@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import { execSync } from 'child_process'
 import { fileURLToPath } from 'url'
+import { countPending, NOTES_PATH, stampPending } from './release-notes.mjs'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -89,7 +90,8 @@ switch (versionType) {
 }
 
 const newVersion = `${major}.${minor}.${patch}`
-const today = new Date().toISOString().split('T')[0]
+// Fecha local (en Colombia, de noche, la de UTC ya es la de mañana)
+const today = new Date().toLocaleDateString('en-CA')
 
 // Actualizar contenido del archivo
 let newContent = versionContent
@@ -116,6 +118,19 @@ const packagePath = path.join(__dirname, '../package.json')
 const packageContent = JSON.parse(fs.readFileSync(packagePath, 'utf8'))
 packageContent.version = newVersion
 fs.writeFileSync(packagePath, JSON.stringify(packageContent, null, 2) + '\n')
+
+// package-lock.json repite la versión en sus dos entradas raíz
+const lockPath = path.join(__dirname, '../package-lock.json')
+const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'))
+lock.version = newVersion
+lock.packages[''].version = newVersion
+fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2) + '\n')
+
+// Las novedades pendientes salen en esta versión
+const notes = fs.readFileSync(NOTES_PATH, 'utf8')
+const stamped = countPending(notes)
+fs.writeFileSync(NOTES_PATH, stampPending(notes, newVersion, today))
+console.log(`📰 Novedades asignadas a ${newVersion}: ${stamped}`)
 
 // Escribir archivo actualizado
 fs.writeFileSync(versionPath, newContent)

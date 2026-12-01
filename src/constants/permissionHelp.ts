@@ -769,6 +769,16 @@ export const PERMISSION_HELP: Record<string, PermissionHelp> = {
     'Permite ver cuántos correos y reportes están en espera, completados o fallidos, y por qué fallaron. No permite reintentar ni borrar.',
     'Ajustes › Colas de envío.'
   ],
+  'system:deployments:view': [
+    'Ver despliegues',
+    'Permite ver qué versión del API y del front está corriendo y qué cambios entraron en cada despliegue.',
+    'Ajustes › Despliegues.'
+  ],
+  'system:release_notes:view': [
+    'Ver novedades',
+    'Permite leer los cambios publicados en la plataforma, explicados en lenguaje sencillo.',
+    'Ajustes › Novedades.'
+  ],
   'system:settings:manage': [
     'Gestionar contraseñas de libros Excel',
     'Crear, editar y eliminar las contraseñas guardadas de los libros de Excel.',

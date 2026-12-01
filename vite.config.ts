@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 /// <reference types="vitest" />
@@ -8,6 +9,15 @@ import tsconfigPaths from 'vite-tsconfig-paths'
 import { VitePWA } from 'vite-plugin-pwa'
 
 const pkg = JSON.parse(fs.readFileSync('./package.json', 'utf-8'))
+
+// Commit que se está compilando: queda en version.json para saber qué front está publicado
+const buildCommit = () => {
+  try {
+    return execSync('git rev-parse HEAD').toString().trim()
+  } catch {
+    return null
+  }
+}
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -106,7 +116,7 @@ export default defineConfig({
     {
       name: 'version-json',
       closeBundle() {
-        const version = { timestamp: Date.now() }
+        const version = { timestamp: Date.now(), commit: buildCommit() }
         const distDir = path.resolve(__dirname, 'dist')
         if (!fs.existsSync(distDir)) return
         fs.writeFileSync(
