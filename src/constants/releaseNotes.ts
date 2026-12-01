@@ -30,7 +30,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     area: 'Mantenimiento',
     title: 'El cliente puede firmar al completar el ticket',
     detail:
-      'Al completar un ticket se puede recoger ahí mismo la firma del cliente, con su nombre y cargo. Es opcional. Enseguida se abre el reporte técnico para llenarlo.'
+      'Al completar un ticket se puede recoger ahí mismo la firma del cliente, con su nombre y cargo. Es opcional. Enseguida se abre el reporte técnico: se puede llenar en ese momento o cerrar y hacerlo después. Si el cliente ya firmó, el reporte se guarda una sola vez.'
   },
   {
     version: 'anterior',
