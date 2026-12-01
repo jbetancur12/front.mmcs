@@ -53,14 +53,21 @@ function Header({ toggleMobileMenu }: HeaderProps): React.ReactElement {
   const logout = useLogout()
   const [apiVersion, setApiVersion] = useState<string | null>(null)
 
+  // La versión de la API es un dato técnico: solo la ve el rol developer.
+  const isDeveloper = Boolean($userStore.rol?.includes('developer'))
+
   useEffect(() => {
+    if (!isDeveloper) {
+      setApiVersion(null)
+      return
+    }
     axiosPrivate
       .get('/version')
       .then((response) => setApiVersion(response.data?.version ?? null))
       .catch(() => setApiVersion(null))
-    // Solo al montar: la versión de la API no cambia durante la sesión
-    // (axiosPrivate es una instancia única, no vuelve a disparar el efecto).
-  }, [axiosPrivate])
+    // La versión de la API no cambia durante la sesión: solo se pide al
+    // montar o si cambia el usuario (suplantación).
+  }, [axiosPrivate, isDeveloper])
   const [impersonationDialogOpen, setImpersonationDialogOpen] = useState(false)
   const [sessionsDialogOpen, setSessionsDialogOpen] = useState(false)
   useSessionGuard()
