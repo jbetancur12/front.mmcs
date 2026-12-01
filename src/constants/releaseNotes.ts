@@ -21,10 +21,19 @@ export interface ReleaseNote {
 
 /** Fecha de cada versión, `yyyy-MM-dd`. La agrega scripts/update-version.js. */
 export const RELEASE_DATES: Record<string, string> = {
+  '1.13.0': '2026-11-30',
   '1.12.0': '2026-11-30'
 }
 
 export const RELEASE_NOTES: ReleaseNote[] = [
+  {
+    version: '1.13.0',
+    kind: 'new',
+    area: 'Mantenimiento biomédico',
+    title: 'Nuevo: cotizaciones de mantenimiento',
+    detail:
+      'Se pueden crear ofertas de mantenimiento de equipos biomédicos con el encabezado de Cibmedics o de Metromedics, descargarlas en PDF y llevar su estado. El catálogo de servicios se puede cargar desde Excel y, al aprobar una cotización, se puede adjuntar la orden de trabajo.'
+  },
   {
     version: '1.12.0',
     kind: 'new',
