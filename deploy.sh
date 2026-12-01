@@ -76,11 +76,12 @@ register_deploy() {
     range="$PREV_COMMIT..$commit"
     total=$(git rev-list --count --no-merges "$range") || return 1
   fi
+  # «;» tras nvm.sh: en el servidor sale con código 3 aunque deje nvm cargado
   {
     if [ -n "$range" ]; then
       git log --no-merges -n 500 --pretty=format:%H%x09%cI%x09%s "$range"
     fi
-  } | ssh "$SERVER" "bash -c '. \$HOME/.nvm/nvm.sh && nvm use 24 >/dev/null && cd $BACKEND_DIR && timeout 60 node scripts/register-deploy.mjs --app=front --from=$PREV_COMMIT --to=$commit --total=$total --version=$version'"
+  } | ssh "$SERVER" "bash -c '. \$HOME/.nvm/nvm.sh; nvm use 24 >/dev/null && cd $BACKEND_DIR && timeout 60 node scripts/register-deploy.mjs --app=front --from=$PREV_COMMIT --to=$commit --total=$total --version=$version'"
 }
 register_deploy || echo "AVISO: el despliegue no quedó anotado en el historial."
 
