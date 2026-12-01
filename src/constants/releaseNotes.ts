@@ -21,12 +21,13 @@ export interface ReleaseNote {
 
 /** Fecha de cada versión, `yyyy-MM-dd`. La agrega scripts/update-version.js. */
 export const RELEASE_DATES: Record<string, string> = {
+  '1.13.0': '2026-11-30',
   '1.12.0': '2026-11-30'
 }
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    version: 'pendiente',
+    version: '1.13.0',
     kind: 'new',
     area: 'Mantenimiento biomédico',
     title: 'Nuevo: cotizaciones de mantenimiento',
