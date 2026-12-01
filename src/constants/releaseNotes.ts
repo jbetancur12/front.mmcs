@@ -24,6 +24,14 @@ export const RELEASE_DATES: Record<string, string> = {}
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: 'pendiente',
+    kind: 'new',
+    area: 'Ajustes',
+    title: 'Nueva pantalla «Novedades»',
+    detail:
+      'Los administradores pueden ver en Ajustes › Novedades qué cambió en la plataforma.'
+  },
+  {
     version: 'anterior',
     date: '2026-11-28',
     kind: 'new',
