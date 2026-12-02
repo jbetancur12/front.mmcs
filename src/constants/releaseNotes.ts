@@ -27,6 +27,14 @@ export const RELEASE_DATES: Record<string, string> = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: 'pendiente',
+    kind: 'fix',
+    area: 'Servicios de calibración',
+    title: 'La ODS muestra la dirección correcta',
+    detail:
+      'En el PDF de la ODS, la dirección del servicio salía como el nombre de la sede (por ejemplo «Principal»). Ahora aparece la misma dirección y ciudad que en la cotización. Si el servicio es en una sede distinta a la Principal, la ODS lo indica con el nombre de la sede y su dirección. En «Datos del servicio» siempre aparece la dirección del cliente, y la de la sede solo en ese recuadro. Si esa sede no tiene dirección registrada, la cotización y la ODS lo avisan en lugar de mostrar la del cliente como si fuera de la sede.'
+  },
+  {
     version: '1.13.0',
     kind: 'new',
     area: 'Mantenimiento biomédico',
