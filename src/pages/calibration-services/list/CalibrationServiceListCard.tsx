@@ -294,6 +294,16 @@ const CalibrationServiceListCard = ({
                   {' · '}Cotización {service.quoteCode}
                 </Box>
               ) : null}
+              {service.otherFields?.replacesQuoteCode ? (
+                <Box
+                  component='span'
+                  title='Esta cotización reemplaza a otra por un cambio pedido por el cliente'
+                  sx={{ cursor: 'help', color: 'brand.ink', fontWeight: 600 }}
+                >
+                  {' · '}Reemplaza a{' '}
+                  {String(service.otherFields.replacesQuoteCode)}
+                </Box>
+              ) : null}
               {service.odsCode ? (
                 <Box
                   component='span'

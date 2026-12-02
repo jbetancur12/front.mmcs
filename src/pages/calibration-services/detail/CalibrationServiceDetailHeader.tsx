@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   Button,
   Chip,
@@ -134,6 +135,30 @@ const CalibrationServiceDetailHeader = ({
   const replacedByServiceId = service.otherFields?.replacedByServiceId as
     | number
     | undefined
+  const replacementCode =
+    service.replacement?.quoteCode ??
+    (service.otherFields?.replacedByQuoteCode as string | undefined) ??
+    'otra cotización'
+  const replacementEnded: Record<string, string> = {
+    rejected: 'rechazado',
+    expired: 'vencido',
+    cancelled: 'descartado'
+  }
+  // Mientras el reemplazo está pendiente la anterior no se ejecuta; si no prosperó, la anterior sigue vigente.
+  const replacementChipLabel =
+    service.status === 'cancelled'
+      ? `Reemplazada por ${replacementCode}`
+      : service.replacement?.alive === false
+        ? `Reemplazo ${
+            replacementEnded[service.replacement.status] ?? 'sin efecto'
+          } (${replacementCode}): esta sigue vigente`
+        : `Reemplazo en curso: ${replacementCode}`
+  const startExecutionAction = service.availableActions?.find(
+    (action) => action.key === 'start_execution'
+  )
+  const inheritedProgramming = service.otherFields?.inheritedProgramming as
+    | { itemsChanged?: boolean }
+    | undefined
   const [moreActionsAnchor, setMoreActionsAnchor] =
     useState<HTMLElement | null>(null)
 
@@ -225,11 +250,28 @@ const CalibrationServiceDetailHeader = ({
           {replacedByServiceId ? (
             <Chip
               size='small'
-              color='warning'
+              color={
+                service.status === 'cancelled' || service.replacement?.alive
+                  ? 'warning'
+                  : 'default'
+              }
               variant='outlined'
-              label={`Reemplazada por ${service.otherFields?.replacedByQuoteCode ?? 'otra cotización'}`}
+              label={replacementChipLabel}
               onClick={() =>
                 navigate(`/calibration-services/${replacedByServiceId}`)
+              }
+              sx={{ fontWeight: 600 }}
+            />
+          ) : null}
+          {inheritedProgramming ? (
+            <Chip
+              size='small'
+              color={inheritedProgramming.itemsChanged ? 'warning' : 'info'}
+              variant='outlined'
+              label={
+                inheritedProgramming.itemsChanged
+                  ? 'Programación heredada: los ítems cambiaron, revísala'
+                  : 'Programación heredada de la cotización anterior'
               }
               sx={{ fontWeight: 600 }}
             />
@@ -245,6 +287,18 @@ const CalibrationServiceDetailHeader = ({
             allCutsSent={allCutsSent}
           />
         </Stack>
+
+        {service.replacement?.alive && service.status !== 'cancelled' ? (
+          <Alert severity='warning' sx={{ mb: 1.5 }}>
+            Hay una cotización de reemplazo pendiente
+            {service.replacement.quoteCode
+              ? ` (${service.replacement.quoteCode})`
+              : ''}
+            . Esta cotización sigue vigente, pero no se puede iniciar la
+            ejecución hasta que el cliente apruebe la nueva o se descarte el
+            reemplazo.
+          </Alert>
+        ) : null}
 
         <Typography variant='subtitle1' color='text.secondary' fontWeight={500}>
           {service.customer?.nombre ||
@@ -478,16 +532,26 @@ const CalibrationServiceDetailHeader = ({
           </Button>
         ) : null}
         {canStartExecution ? (
-          <Button
-            variant='contained'
-            startIcon={<PlayArrowOutlinedIcon />}
-            onClick={() => void handleStartExecution()}
-            disabled={isOperationalBusy}
-            disableElevation
-            sx={primaryActionSx}
+          <BlockedActionTooltip
+            reason={
+              startExecutionAction?.enabled === false
+                ? startExecutionAction.reason ?? null
+                : null
+            }
           >
-            Iniciar ejecución
-          </Button>
+            <Button
+              variant='contained'
+              startIcon={<PlayArrowOutlinedIcon />}
+              onClick={() => void handleStartExecution()}
+              disabled={
+                isOperationalBusy || startExecutionAction?.enabled === false
+              }
+              disableElevation
+              sx={primaryActionSx}
+            >
+              Iniciar ejecución
+            </Button>
+          </BlockedActionTooltip>
         ) : null}
         {showCompleteExecution ? (
           <BlockedActionTooltip reason={completeExecutionBlockedReason}>

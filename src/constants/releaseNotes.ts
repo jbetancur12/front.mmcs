@@ -39,9 +39,9 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     version: 'pendiente',
     kind: 'new',
     area: 'Servicios de calibración',
-    title: 'Reemplazar una cotización aprobada antes de programar',
+    title: 'Reemplazar una cotización aprobada mientras no se ejecute',
     detail:
-      'Cuando el cliente pide cambios directamente a comercial (por ejemplo, agregar equipos) y el servicio aún no se ha programado, ahora puedes usar «Reemplazar cotización». Se crea una cotización nueva con todo lo de la anterior para que la modifiques, y en las observaciones aparece la leyenda «Esta oferta reconsidera en su totalidad la oferta No. …», resaltada en un recuadro en el PDF. No pasa por revisión técnica. Cuando el cliente aprueba la nueva, la anterior se anula sola, y en ambas queda el enlace y el registro del cambio. No se puede reemplazar si ya hay visitas programadas o cortes listos para facturar.'
+      'Cuando el cliente pide cambios directamente a comercial (por ejemplo, agregar equipos) y el servicio aún no ha empezado a ejecutarse, ahora puedes usar «Reemplazar cotización». Se crea una cotización nueva con todo lo de la anterior para que la modifiques, y en las observaciones aparece la leyenda «Esta oferta reconsidera en su totalidad la oferta No. …», resaltada en un recuadro en el PDF. No pasa por revisión técnica. La anterior sigue vigente hasta que el cliente aprueba la nueva; entonces se anula sola y la nueva hereda su orden de servicio y su programación (fecha, metrólogo y visitas), con un aviso si los ítems cambiaron para que revises la programación. Mientras hay un reemplazo en curso la anterior sigue vigente, pero no se puede iniciar su ejecución: el servicio muestra un aviso (también al metrólogo) y «Mis pendientes» lista los reemplazos sin resolver para que no se queden olvidados. Si el cliente rechaza la nueva, esta vence o se cancela, la anterior se desbloquea sola y el aviso lo dice. En el listado puedes filtrar «Reemplazos» para encontrar todas las cotizaciones hechas por un cambio del cliente. No se puede reemplazar si ya hay visitas ejecutadas o cortes listos para facturar.'
   },
   {
     version: '1.13.1',

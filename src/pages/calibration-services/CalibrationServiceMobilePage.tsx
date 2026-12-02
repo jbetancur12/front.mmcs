@@ -287,6 +287,7 @@ const MobilePage = () => {
   const items = useMemo(() => s?.items || [], [s?.items])
   const cuts = s?.cuts || []
   const status = s?.status || ''
+  const replacementPending = Boolean(s?.replacement?.alive)
   const scheduledDate = getScheduledDate(s)
   const paused = Boolean(s?.isPaused)
 
@@ -909,6 +910,12 @@ const MobilePage = () => {
                               <Typography sx={sectionTitle}>
                                 Todo listo para empezar
                               </Typography>
+                              {replacementPending ? (
+                                <Alert severity='warning'>
+                                  Hay una cotización de reemplazo pendiente. No
+                                  inicies la ejecución hasta que se resuelva.
+                                </Alert>
+                              ) : null}
                               <Button
                                 fullWidth
                                 variant='contained'
@@ -926,7 +933,10 @@ const MobilePage = () => {
                                     'Ejecución iniciada'
                                   )
                                 }
-                                disabled={actionLoading === 'start'}
+                                disabled={
+                                  actionLoading === 'start' ||
+                                  replacementPending
+                                }
                                 sx={{
                                   ...primarySx,
                                   py: 1.75,

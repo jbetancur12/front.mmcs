@@ -106,6 +106,8 @@ const CalibrationServicesFiltersCard = ({
     setMetrologistFilter,
     hasAdjustmentsFilter,
     setHasAdjustmentsFilter,
+    isReplacementFilter,
+    setIsReplacementFilter,
     areFiltersOpen,
     setAreFiltersOpen,
     viewMode,
@@ -133,6 +135,7 @@ const CalibrationServicesFiltersCard = ({
     scopeFilter !== FILTER_ALL,
     slaFilter !== FILTER_ALL && !isAtRisk,
     hasAdjustmentsFilter !== FILTER_ALL,
+    isReplacementFilter !== FILTER_ALL,
     Boolean(billingStatusFilter),
     Boolean(paymentStatusFilter),
     certificateAlertsFilter,
@@ -444,6 +447,20 @@ const CalibrationServicesFiltersCard = ({
                 <MenuItem value={FILTER_ALL}>Todas</MenuItem>
                 <MenuItem value='true'>Con novedades</MenuItem>
                 <MenuItem value='false'>Sin novedades</MenuItem>
+              </TextField>
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <TextField
+                select
+                fullWidth
+                size='small'
+                label='Reemplazos'
+                value={isReplacementFilter}
+                onChange={(event) => setIsReplacementFilter(event.target.value)}
+              >
+                <MenuItem value={FILTER_ALL}>Todas</MenuItem>
+                <MenuItem value='true'>Reemplazan otra cotización</MenuItem>
+                <MenuItem value='false'>No reemplazan</MenuItem>
               </TextField>
             </Grid>
             {isAnalystOnlyView ? (

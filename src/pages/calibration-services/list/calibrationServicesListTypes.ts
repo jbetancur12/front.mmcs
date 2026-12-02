@@ -19,6 +19,7 @@ export interface StoredFilters {
   siteFilter?: string
   metrologistFilter?: string
   hasAdjustmentsFilter?: string
+  isReplacementFilter?: string
   showOnlyMyLoad?: boolean
   areFiltersOpen?: boolean
 }

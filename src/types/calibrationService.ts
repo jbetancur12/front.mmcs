@@ -472,6 +472,13 @@ export interface CalibrationService {
   /** Las cantidades de esta orden solo se registran en sus visitas. */
   managedByVisits?: boolean
   availableActions?: CalibrationServiceAvailableAction[]
+  /** Cotización que reemplaza a esta: `alive` si sigue pendiente (y entonces esta no se ejecuta). */
+  replacement?: {
+    id: number
+    status: string
+    quoteCode: string | null
+    alive: boolean
+  } | null
   /** Siguiente tarea del flujo para el usuario y capacidad que la resuelve. */
   nextAction?: string | null
   pendingWith?: string | null
@@ -564,6 +571,7 @@ export interface CalibrationServiceFilters {
   approvalStatus?: CalibrationServiceApprovalStatus
   customerId?: number
   hasAdjustments?: string
+  isReplacement?: string
   hasCutsReadyForInvoicing?: string
   hasCutsInvoiced?: string
   /** Tarea de cortes de Mis pendientes: servicios con algún corte en ese caso. */

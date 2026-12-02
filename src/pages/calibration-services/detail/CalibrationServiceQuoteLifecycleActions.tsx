@@ -18,8 +18,13 @@ interface Props {
 }
 
 const REOPENABLE_STATUSES = ['expired', 'rejected']
-// Reemplazable antes de programar; después, el cambio va por novedades.
-const REPLACEABLE_STATUSES = ['approved', 'ods_issued', 'pending_programming']
+// Reemplazable mientras no haya empezado la ejecución; después, el cambio va por novedades.
+const REPLACEABLE_STATUSES = [
+  'approved',
+  'ods_issued',
+  'pending_programming',
+  'scheduled'
+]
 
 /**
  * Reabrir una cotización vencida o rechazada, reemplazar una aprobada que aún no se programa y duplicar cualquier
@@ -148,7 +153,7 @@ const CalibrationServiceQuoteLifecycleActions = ({ service }: Props) => {
       <CalibrationServicePauseDialog
         open={isReplaceOpen}
         title='Reemplazar cotización'
-        subtitle='Se crea una cotización nueva en borrador con todo lo de esta, para que la modifiques. Dirá que reconsidera esta oferta y, cuando el cliente apruebe la nueva, esta se anula.'
+        subtitle='Se crea una cotización nueva en borrador con todo lo de esta, para que la modifiques. Dirá que reconsidera esta oferta. Esta sigue vigente hasta que el cliente apruebe la nueva; entonces se anula y la nueva hereda su ODS y su programación.'
         fieldLabel='Motivo del reemplazo'
         actionLabel='Crear cotización nueva'
         initialValues={{ notes: '' }}
