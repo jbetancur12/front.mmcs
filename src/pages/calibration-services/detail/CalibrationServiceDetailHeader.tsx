@@ -128,6 +128,12 @@ const CalibrationServiceDetailHeader = ({
     isSendingCertificate
   } = busy
   const navigate = useNavigate()
+  const replacesServiceId = service.otherFields?.replacesServiceId as
+    | number
+    | undefined
+  const replacedByServiceId = service.otherFields?.replacedByServiceId as
+    | number
+    | undefined
   const [moreActionsAnchor, setMoreActionsAnchor] =
     useState<HTMLElement | null>(null)
 
@@ -201,6 +207,30 @@ const CalibrationServiceDetailHeader = ({
               color='warning'
               variant='outlined'
               label='Venta equipo'
+              sx={{ fontWeight: 600 }}
+            />
+          ) : null}
+          {replacesServiceId ? (
+            <Chip
+              size='small'
+              color='info'
+              variant='outlined'
+              label={`Reemplaza a ${service.otherFields?.replacesQuoteCode ?? 'otra cotización'}`}
+              onClick={() =>
+                navigate(`/calibration-services/${replacesServiceId}`)
+              }
+              sx={{ fontWeight: 600 }}
+            />
+          ) : null}
+          {replacedByServiceId ? (
+            <Chip
+              size='small'
+              color='warning'
+              variant='outlined'
+              label={`Reemplazada por ${service.otherFields?.replacedByQuoteCode ?? 'otra cotización'}`}
+              onClick={() =>
+                navigate(`/calibration-services/${replacedByServiceId}`)
+              }
               sx={{ fontWeight: 600 }}
             />
           ) : null}

@@ -306,6 +306,20 @@ const calibrationServiceApi = {
     return response.data
   },
 
+  replaceQuote: async ({
+    serviceId,
+    reason
+  }: {
+    serviceId: number | string
+    reason: string
+  }): Promise<CalibrationService> => {
+    const response = await axiosPrivate.post<CalibrationService>(
+      `/calibration-services/${serviceId}/replace`,
+      { reason }
+    )
+    return response.data
+  },
+
   reissueOds: async ({
     serviceId,
     ...payload
@@ -1155,6 +1169,12 @@ export const useCalibrationServiceMutations = () => {
       iD(s.id)
     }
   })
+  const replaceQuote = useMutation(calibrationServiceApi.replaceQuote, {
+    onSuccess: (s) => {
+      iA()
+      iD(s.id)
+    }
+  })
   const reissueOds = useMutation(calibrationServiceApi.reissueOds, {
     onSuccess: (s) => {
       iA()
@@ -1511,6 +1531,7 @@ export const useCalibrationServiceMutations = () => {
     updateDraftCut,
     reissueOds,
     duplicateService,
+    replaceQuote,
     voidCut,
     revertCutToDraft,
     correctCutInvoice,

@@ -28,6 +28,22 @@ export const RELEASE_DATES: Record<string, string> = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: 'pendiente',
+    kind: 'fix',
+    area: 'Servicios de calibración',
+    title: 'Al duplicar una cotización se conservan los puntos y el rango',
+    detail:
+      'Al duplicar una cotización, los ítems con puntos de calibración quedaban con la cantidad de puntos y el rango de medición vacíos, y había que escribirlos otra vez. Ahora se copian junto con el resto del ítem.'
+  },
+  {
+    version: 'pendiente',
+    kind: 'new',
+    area: 'Servicios de calibración',
+    title: 'Reemplazar una cotización aprobada antes de programar',
+    detail:
+      'Cuando el cliente pide cambios directamente a comercial (por ejemplo, agregar equipos) y el servicio aún no se ha programado, ahora puedes usar «Reemplazar cotización». Se crea una cotización nueva con todo lo de la anterior para que la modifiques, y en las observaciones aparece la leyenda «Esta oferta reconsidera en su totalidad la oferta No. …», resaltada en un recuadro en el PDF. No pasa por revisión técnica. Cuando el cliente aprueba la nueva, la anterior se anula sola, y en ambas queda el enlace y el registro del cambio. No se puede reemplazar si ya hay visitas programadas o cortes listos para facturar.'
+  },
+  {
     version: '1.13.1',
     kind: 'fix',
     area: 'Servicios de calibración',
