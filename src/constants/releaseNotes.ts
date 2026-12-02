@@ -21,13 +21,14 @@ export interface ReleaseNote {
 
 /** Fecha de cada versión, `yyyy-MM-dd`. La agrega scripts/update-version.js. */
 export const RELEASE_DATES: Record<string, string> = {
+  '1.13.1': '2026-12-01',
   '1.13.0': '2026-11-30',
   '1.12.0': '2026-11-30'
 }
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    version: 'pendiente',
+    version: '1.13.1',
     kind: 'fix',
     area: 'Servicios de calibración',
     title: 'La ODS muestra la dirección correcta',
