@@ -21,6 +21,7 @@ export interface ReleaseNote {
 
 /** Fecha de cada versión, `yyyy-MM-dd`. La agrega scripts/update-version.js. */
 export const RELEASE_DATES: Record<string, string> = {
+  '1.13.2': '2026-12-15',
   '1.13.1': '2026-12-01',
   '1.13.0': '2026-11-30',
   '1.12.0': '2026-11-30'
@@ -42,6 +43,14 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     title: 'Reemplazar una cotización aprobada mientras no se ejecute',
     detail:
       'Cuando el cliente pide cambios directamente a comercial (por ejemplo, agregar equipos) y el servicio aún no ha empezado a ejecutarse, ahora puedes usar «Reemplazar cotización». Se crea una cotización nueva con todo lo de la anterior para que la modifiques, y en las observaciones aparece la leyenda «Esta oferta reconsidera en su totalidad la oferta No. …», resaltada en un recuadro en el PDF. No pasa por revisión técnica. La anterior sigue vigente hasta que el cliente aprueba la nueva; entonces se anula sola y la nueva hereda su orden de servicio y su programación (fecha, metrólogo y visitas), con un aviso si los ítems cambiaron para que revises la programación. Mientras hay un reemplazo en curso la anterior sigue vigente, pero no se puede iniciar su ejecución: el servicio muestra un aviso (también al metrólogo) y «Mis pendientes» lista los reemplazos sin resolver para que no se queden olvidados. Si el cliente rechaza la nueva, esta vence o se cancela, la anterior se desbloquea sola y el aviso lo dice. En el listado puedes filtrar «Reemplazos» para encontrar todas las cotizaciones hechas por un cambio del cliente. No se puede reemplazar si ya hay visitas ejecutadas o cortes listos para facturar.'
+  },
+  {
+    version: '1.13.2',
+    kind: 'fix',
+    area: 'Servicios de calibración',
+    title: 'Novedades para equipos que no se encontraron o no se van a hacer',
+    detail:
+      'Al registrar una novedad solo aparecían los ítems que ya tenían cantidades calibradas. Ahora salen todos los ítems del servicio, también los que siguen programados, menos los que ya tienen una novedad. Al elegir «Ítem no recibido», la cantidad recibida empieza en 0 y debe ser menor que la cotizada.'
   },
   {
     version: '1.13.1',
