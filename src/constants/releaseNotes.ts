@@ -28,6 +28,14 @@ export const RELEASE_DATES: Record<string, string> = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: 'pendiente',
+    kind: 'fix',
+    area: 'Servicios de calibración',
+    title: 'Novedades para equipos que no se encontraron o no se van a hacer',
+    detail:
+      'Al registrar una novedad solo aparecían los ítems que ya tenían cantidades calibradas. Ahora salen todos los ítems del servicio, también los que siguen programados, menos los que ya tienen una novedad. Al elegir «Ítem no recibido», la cantidad recibida empieza en 0 y debe ser menor que la cotizada.'
+  },
+  {
     version: '1.13.1',
     kind: 'fix',
     area: 'Servicios de calibración',

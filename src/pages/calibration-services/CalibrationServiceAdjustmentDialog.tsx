@@ -28,6 +28,11 @@ import CalibrationServiceItemLabel, {
   getServiceItemDetail
 } from './CalibrationServiceItemLabel'
 import {
+  getDefaultActualQuantity,
+  getQuantityError,
+  splitAdjustmentItems
+} from './adjustmentDraft'
+import {
   CalibrationService,
   CalibrationServiceAdjustmentType
 } from '../../types/calibrationService'
@@ -75,38 +80,13 @@ const CalibrationServiceAdjustmentDialog = ({
   onClose,
   onSubmit
 }: CalibrationServiceAdjustmentDialogProps) => {
-  const itemsWithAdjustment = useMemo(
+  const { eligibleItems, blockedCount } = useMemo(
     () =>
-      new Set(
-        (service.adjustments || [])
-          .filter(
-            (adj) => adj.status !== 'rejected' && adj.serviceItemId != null
-          )
-          .map((adj) => adj.serviceItemId)
-      ),
-    [service.adjustments]
-  )
-
-  const blockedCount = useMemo(
-    () =>
-      (service.items || []).filter(
-        (item) =>
-          (item.otherFields?.operationalStatus === 'completed' ||
-            item.otherFields?.operationalStatus === 'in_progress') &&
-          itemsWithAdjustment.has(item.id)
-      ).length,
-    [service.items, itemsWithAdjustment]
-  )
-
-  const eligibleItems = useMemo(
-    () =>
-      (service.items || []).filter(
-        (item) =>
-          (item.otherFields?.operationalStatus === 'completed' ||
-            item.otherFields?.operationalStatus === 'in_progress') &&
-          !itemsWithAdjustment.has(item.id)
-      ),
-    [service.items, itemsWithAdjustment]
+      splitAdjustmentItems({
+        items: service.items,
+        adjustments: service.adjustments
+      }),
+    [service.items, service.adjustments]
   )
 
   const itemNumbers = useMemo(
@@ -186,7 +166,7 @@ const CalibrationServiceAdjustmentDialog = ({
     ? 'Cantidad real'
     : isQuantityMore
       ? 'Cantidad real total'
-      : isQuantityLess
+      : isQuantityLess || isNotReceived
         ? 'Cantidad recibida / ejecutada'
         : 'Cantidad real'
   const actualQuantityHelperText = isExtraItem
@@ -210,31 +190,16 @@ const CalibrationServiceAdjustmentDialog = ({
 
   const selectedBatchItems = selectedItems.filter((item) => item.selected)
 
-  const quantityErrors = useMemo(() => {
-    if (isExtraItem || isNotReceived) return []
-    const errors: string[] = []
-    for (const item of selectedBatchItems) {
-      const actual = Number(item.actualQuantity)
-      if (Number.isNaN(actual)) continue
-      if (isQuantityMore && actual <= item.quotedQuantity) {
-        errors.push(
-          `${item.itemName}: Cant. real (${actual}) debe ser MAYOR que cotizada (${item.quotedQuantity})`
+  const quantityErrors = isExtraItem
+    ? []
+    : selectedBatchItems.flatMap((item) => {
+        const error = getQuantityError(
+          changeType,
+          item.quotedQuantity,
+          item.actualQuantity
         )
-      }
-      if (isQuantityLess && actual >= item.quotedQuantity) {
-        errors.push(
-          `${item.itemName}: Cant. real (${actual}) debe ser MENOR que cotizada (${item.quotedQuantity})`
-        )
-      }
-    }
-    return errors
-  }, [
-    selectedBatchItems,
-    isQuantityMore,
-    isQuantityLess,
-    isExtraItem,
-    isNotReceived
-  ])
+        return error ? [`N.º ${item.number} ${item.itemName}: ${error}`] : []
+      })
 
   const canSubmit =
     description.trim().length >= 5 &&
@@ -257,6 +222,24 @@ const CalibrationServiceAdjustmentDialog = ({
     () => filteredItems.slice(page * ROWS_PER_PAGE, (page + 1) * ROWS_PER_PAGE),
     [filteredItems, page]
   )
+
+  const handleChangeType = (event: ChangeEvent<HTMLInputElement>) => {
+    const nextType = event.target.value as CalibrationServiceAdjustmentType
+    setChangeType(nextType)
+
+    // Al entrar o salir de «no recibido» cambia la cantidad sugerida; entre los demás tipos se respeta lo escrito.
+    if ((nextType === 'not_received') !== isNotReceived) {
+      setSelectedItems((currentItems) =>
+        currentItems.map((item) => ({
+          ...item,
+          actualQuantity: getDefaultActualQuantity(
+            nextType,
+            item.quotedQuantity
+          )
+        }))
+      )
+    }
+  }
 
   const handleToggleSelectedItem =
     (serviceItemIdValue: number) =>
@@ -349,11 +332,7 @@ const CalibrationServiceAdjustmentDialog = ({
                 fullWidth
                 label='Tipo de novedad'
                 value={changeType}
-                onChange={(event) =>
-                  setChangeType(
-                    event.target.value as CalibrationServiceAdjustmentType
-                  )
-                }
+                onChange={handleChangeType}
               >
                 {Object.entries(CALIBRATION_SERVICE_ADJUSTMENT_TYPE_LABELS).map(
                   ([value, label]) => (
@@ -553,7 +532,7 @@ const CalibrationServiceAdjustmentDialog = ({
                               >
                                 {searchQuery.trim()
                                   ? 'Ningún ítem coincide con la búsqueda.'
-                                  : 'No hay ítems completados disponibles.'}
+                                  : 'No hay ítems disponibles.'}
                               </Typography>
                             </TableCell>
                           </TableRow>
@@ -595,8 +574,9 @@ const CalibrationServiceAdjustmentDialog = ({
             ) : (
               <Grid item xs={12}>
                 <Typography variant='body2' color='text.secondary'>
-                  No hay ítems completados disponibles para relacionar con una
-                  novedad.
+                  {blockedCount > 0
+                    ? 'Todos los ítems del servicio ya tienen una novedad registrada.'
+                    : 'El servicio no tiene ítems para relacionar con una novedad.'}
                 </Typography>
               </Grid>
             )}
