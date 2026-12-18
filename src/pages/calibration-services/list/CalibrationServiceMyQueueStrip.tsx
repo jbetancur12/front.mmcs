@@ -17,6 +17,7 @@ const SECTION_TONES: Record<string, LmsStatTone> = {
   approved_without_ods: 'orange',
   ready_to_invoice: 'blue',
   quotes_waiting: 'blue',
+  replacements_pending: 'orange',
   my_execution: 'teal'
 }
 

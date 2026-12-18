@@ -63,6 +63,9 @@ const useCalibrationServicesListFilters = (isTechnicalOnlyView: boolean) => {
   const [hasAdjustmentsFilter, setHasAdjustmentsFilter] = useState<string>(
     storedFilters.hasAdjustmentsFilter ?? FILTER_ALL
   )
+  const [isReplacementFilter, setIsReplacementFilter] = useState<string>(
+    storedFilters.isReplacementFilter ?? FILTER_ALL
+  )
   const [areFiltersOpen, setAreFiltersOpen] = useState(
     storedFilters.areFiltersOpen ?? false
   )
@@ -118,6 +121,10 @@ const useCalibrationServicesListFilters = (isTechnicalOnlyView: boolean) => {
     queryFilters.hasAdjustments = hasAdjustmentsFilter
   }
 
+  if (isReplacementFilter !== FILTER_ALL) {
+    queryFilters.isReplacement = isReplacementFilter
+  }
+
   if (cutTaskFilter) {
     queryFilters.cutTask = cutTaskFilter
   }
@@ -146,6 +153,7 @@ const useCalibrationServicesListFilters = (isTechnicalOnlyView: boolean) => {
     statusFilter,
     approvalFilter,
     hasAdjustmentsFilter,
+    isReplacementFilter,
     billingStatusFilter,
     paymentStatusFilter,
     certificateAlertsFilter,
@@ -171,6 +179,7 @@ const useCalibrationServicesListFilters = (isTechnicalOnlyView: boolean) => {
       siteFilter,
       metrologistFilter,
       hasAdjustmentsFilter,
+      isReplacementFilter,
       showOnlyMyLoad,
       areFiltersOpen
     })
@@ -183,6 +192,7 @@ const useCalibrationServicesListFilters = (isTechnicalOnlyView: boolean) => {
     siteFilter,
     metrologistFilter,
     hasAdjustmentsFilter,
+    isReplacementFilter,
     showOnlyMyLoad,
     areFiltersOpen
   ])
@@ -196,6 +206,7 @@ const useCalibrationServicesListFilters = (isTechnicalOnlyView: boolean) => {
     siteFilter.trim(),
     metrologistFilter !== FILTER_ALL,
     hasAdjustmentsFilter !== FILTER_ALL,
+    isReplacementFilter !== FILTER_ALL,
     showOnlyMyLoad,
     cutTaskFilter
   ].filter(Boolean).length
@@ -209,6 +220,7 @@ const useCalibrationServicesListFilters = (isTechnicalOnlyView: boolean) => {
     setSiteFilter('')
     setMetrologistFilter(FILTER_ALL)
     setHasAdjustmentsFilter(FILTER_ALL)
+    setIsReplacementFilter(FILTER_ALL)
     setShowOnlyMyLoad(false)
     setCutTaskFilter('')
     setCertificateAlertsFilter(false)
@@ -235,6 +247,8 @@ const useCalibrationServicesListFilters = (isTechnicalOnlyView: boolean) => {
     setMetrologistFilter,
     hasAdjustmentsFilter,
     setHasAdjustmentsFilter,
+    isReplacementFilter,
+    setIsReplacementFilter,
     areFiltersOpen,
     setAreFiltersOpen,
     viewMode,

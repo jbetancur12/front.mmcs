@@ -32,6 +32,13 @@ import {
 } from './ReleaseCertificates.types'
 import { brand, neutral, intent } from 'src/theme/designTokens'
 import { useFeature } from 'src/hooks/useFeatureFlags'
+import {
+  MAX_PERIOD_MONTHS,
+  MIN_PERIOD_MONTHS,
+  monthsForOption,
+  optionForMonths,
+  type CalibrationPeriodOption
+} from 'src/Components/certificateDetail/calibrationPeriod'
 
 interface ReleaseEquipmentDialogProps {
   certificateId: number | null
@@ -187,7 +194,16 @@ const ReleaseEquipmentDialog: React.FC<ReleaseEquipmentDialogProps> = ({
     certificateId !== null && !confirmOnly
   )
   const [choice, setChoice] = useState<string>(NEW)
-  const [months, setMonths] = useState<6 | 12>(12)
+  const [periodOption, setPeriodOption] =
+    useState<CalibrationPeriodOption>('12')
+  const [customMonths, setCustomMonths] = useState('')
+  const months = monthsForOption(periodOption, customMonths)
+  // El periodo propuesto (el del equipo) puede no ser 6 ni 12: entonces queda en «Otro» con ese número
+  const setMonths = (value: number) => {
+    const option = optionForMonths(value)
+    setPeriodOption(option)
+    setCustomMonths(option === 'other' ? String(value) : '')
+  }
   const [form, setForm] = useState<ReleaseNewEquipment>(EMPTY)
   const [remember, setRemember] = useState(true)
   const [searching, setSearching] = useState(false)
@@ -299,6 +315,7 @@ const ReleaseEquipmentDialog: React.FC<ReleaseEquipmentDialogProps> = ({
   const confirm = () => {
     const delivery = visitsOn ? toPlatform : undefined
     if (confirmOnly) return onRelease(undefined, false, delivery)
+    if (months === null) return
     const target: ReleaseTarget = creating
       ? { mode: 'new', months, ...form }
       : {
@@ -598,15 +615,39 @@ const ReleaseEquipmentDialog: React.FC<ReleaseEquipmentDialogProps> = ({
                 select
                 size='small'
                 label='Próxima calibración'
-                value={months}
-                onChange={(event) =>
-                  setMonths(Number(event.target.value) as 6 | 12)
-                }
+                value={periodOption}
+                onChange={(event) => {
+                  const option = event.target.value as CalibrationPeriodOption
+                  setPeriodOption(option)
+                  if (option === 'other' && !customMonths) setCustomMonths('12')
+                }}
                 sx={{ minWidth: 200 }}
               >
-                <MenuItem value={12}>A 12 meses</MenuItem>
-                <MenuItem value={6}>A 6 meses</MenuItem>
+                <MenuItem value='12'>A 12 meses</MenuItem>
+                <MenuItem value='6'>A 6 meses</MenuItem>
+                <MenuItem value='other'>Otro (número de meses)</MenuItem>
               </TextField>
+              {periodOption === 'other' && (
+                <TextField
+                  size='small'
+                  type='number'
+                  label='Número de meses'
+                  value={customMonths}
+                  onChange={(event) => setCustomMonths(event.target.value)}
+                  inputProps={{
+                    min: MIN_PERIOD_MONTHS,
+                    max: MAX_PERIOD_MONTHS,
+                    step: 1
+                  }}
+                  error={months === null}
+                  helperText={
+                    months === null
+                      ? `Entre ${MIN_PERIOD_MONTHS} y ${MAX_PERIOD_MONTHS}`
+                      : undefined
+                  }
+                  sx={{ width: 160 }}
+                />
+              )}
               <FormControlLabel
                 control={
                   <Checkbox
@@ -649,7 +690,11 @@ const ReleaseEquipmentDialog: React.FC<ReleaseEquipmentDialogProps> = ({
           variant='contained'
           disabled={
             releasing ||
-            (!confirmOnly && (isLoading || missing || Boolean(paymentBlock)))
+            (!confirmOnly &&
+              (isLoading ||
+                missing ||
+                months === null ||
+                Boolean(paymentBlock)))
           }
           onClick={confirm}
           sx={{ bgcolor: brand.main, '&:hover': { bgcolor: brand.hover } }}

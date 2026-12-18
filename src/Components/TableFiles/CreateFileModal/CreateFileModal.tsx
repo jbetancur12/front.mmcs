@@ -1,15 +1,7 @@
 import { getApiErrorReason } from 'src/utils/apiError'
 import { useState, useEffect } from 'react'
-import {
-  Box,
-  FormControl,
-  FormControlLabel,
-  FormLabel,
-  MenuItem,
-  Radio,
-  RadioGroup,
-  TextField
-} from '@mui/material'
+import { Box, MenuItem, TextField } from '@mui/material'
+import { addMonths } from 'date-fns'
 import { DatePicker } from '@mui/x-date-pickers'
 import { useStore } from '@nanostores/react'
 import axios from 'axios'
@@ -34,7 +26,11 @@ import { isFutureDay } from 'src/utils/dateOnly'
 
 import { logger } from 'src/utils/logger'
 import type { AxiosInstance } from 'axios'
-import { brand, neutral } from 'src/theme/designTokens'
+import CalibrationPeriodField from 'src/Components/certificateDetail/CalibrationPeriodField'
+import {
+  monthsForOption,
+  type CalibrationPeriodOption
+} from 'src/Components/certificateDetail/calibrationPeriod'
 interface CreateFileModalProps {
   open: boolean
   onClose: () => void
@@ -47,7 +43,6 @@ interface CreateFileModalProps {
   }
 }
 
-const TEAL = brand.main
 const FULL_ROW = { gridColumn: { sm: '1 / -1' } }
 
 /**
@@ -76,7 +71,9 @@ export const CreateFileModal = ({
   )
   const [typeOption, setTypeOption] = useState<AsyncSelectOption | null>(null)
   const [file, setFile] = useState<File | null>(null)
-  const [selectedPeriod, setSelectedPeriod] = useState<'6' | '12'>('12')
+  const [periodOption, setPeriodOption] =
+    useState<CalibrationPeriodOption>('12')
+  const [customMonths, setCustomMonths] = useState('')
   const [sedes, setSedes] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
   const [fileInputKey, setFileInputKey] = useState(Date.now())
@@ -91,7 +88,8 @@ export const CreateFileModal = ({
     setTypeOption(null)
     setFile(null)
     setSedes([])
-    setSelectedPeriod('12')
+    setPeriodOption('12')
+    setCustomMonths('')
     setFileInputKey(Date.now())
   }
 
@@ -120,19 +118,15 @@ export const CreateFileModal = ({
 
   useEffect(() => {
     const baseDate = values.calibrationDate || new Date()
-    const newDate = new Date(baseDate)
-
-    if (selectedPeriod === '6') {
-      newDate.setMonth(newDate.getMonth() + 6)
-    } else {
-      newDate.setFullYear(newDate.getFullYear() + 1)
-    }
+    const months = monthsForOption(periodOption, customMonths)
 
     setValues((prev) => ({
       ...prev,
-      nextCalibrationDate: newDate
+      // Sin un número de meses válido queda vacía y el formulario no deja guardar
+      nextCalibrationDate:
+        months === null ? undefined : addMonths(new Date(baseDate), months)
     }))
-  }, [values.calibrationDate, selectedPeriod])
+  }, [values.calibrationDate, periodOption, customMonths])
 
   const searchResource =
     (
@@ -219,8 +213,6 @@ export const CreateFileModal = ({
       logger.error('Error en creación de certificado:', error)
     }
   }
-
-  const radioSx = { '&.Mui-checked': { color: TEAL } }
 
   return (
     <FormDialog
@@ -373,43 +365,14 @@ export const CreateFileModal = ({
             }
           }}
         />
-        <DatePicker
-          label='Próxima calibración'
-          value={values.nextCalibrationDate}
-          onChange={(newDate) =>
-            setValues({ ...values, nextCalibrationDate: newDate as Date })
-          }
-          slotProps={{ textField: { required: true } }}
+        <CalibrationPeriodField
+          option={periodOption}
+          customMonths={customMonths}
+          onOptionChange={setPeriodOption}
+          onCustomMonthsChange={setCustomMonths}
+          suggestedMonths={12}
+          nextCalibration={values.nextCalibrationDate ?? null}
         />
-        <FormControl component='fieldset' sx={FULL_ROW}>
-          <FormLabel
-            component='legend'
-            sx={{
-              fontSize: 14,
-              fontWeight: 600,
-              color: neutral.textBody,
-              '&.Mui-focused': { color: neutral.textBody }
-            }}
-          >
-            Periodo de calibración
-          </FormLabel>
-          <RadioGroup
-            row
-            value={selectedPeriod}
-            onChange={(e) => setSelectedPeriod(e.target.value as '6' | '12')}
-          >
-            <FormControlLabel
-              value='6'
-              control={<Radio sx={radioSx} />}
-              label='6 meses'
-            />
-            <FormControlLabel
-              value='12'
-              control={<Radio sx={radioSx} />}
-              label='12 meses'
-            />
-          </RadioGroup>
-        </FormControl>
       </FormDialogSection>
 
       <FormDialogSection

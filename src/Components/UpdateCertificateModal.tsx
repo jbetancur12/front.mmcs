@@ -1,6 +1,7 @@
 import { getApiErrorReason, parseApiError } from 'src/utils/apiError'
 import React, { useState, useEffect } from 'react'
-import { Box, Typography } from '@mui/material'
+import { Box } from '@mui/material'
+import { addMonths } from 'date-fns'
 import toast from 'react-hot-toast'
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
@@ -11,33 +12,51 @@ import { isFutureDay } from 'src/utils/dateOnly'
 import { notify } from 'src/utils/notify'
 
 import { logger } from 'src/utils/logger'
-import { neutral } from 'src/theme/designTokens'
+import CalibrationPeriodField from './certificateDetail/CalibrationPeriodField'
+import {
+  MAX_PERIOD_MONTHS,
+  MIN_PERIOD_MONTHS,
+  monthsForOption,
+  optionForMonths,
+  type CalibrationPeriodOption
+} from './certificateDetail/calibrationPeriod'
+
 interface UpdateCertificateModalProps {
   open: boolean
   onClose: () => void
   onSuccess: () => void
   id?: string
+  /** Periodo actual del certificado en meses; el selector arranca en él. Sin dato, 12. */
+  currentPeriodMonths?: number
 }
 
 const FULL_ROW = { gridColumn: { sm: '1 / -1' } }
 
-/** Reemplaza el PDF de un certificado y renueva sus fechas de calibración. */
+/**
+ * Reemplaza el PDF de un certificado y renueva sus fechas de calibración. La próxima se calcula con el periodo
+ * elegido (6, 12 u otro número de meses), que arranca en el que ya tenía el certificado.
+ */
 const UpdateCertificateModal: React.FC<UpdateCertificateModalProps> = ({
   open,
   onClose,
   onSuccess,
-  id
+  id,
+  currentPeriodMonths = 12
 }) => {
   const axiosPrivate = useAxiosPrivate()
   const [previousDate, setPreviousDate] = useState('')
-  const [nextDate, setNextDate] = useState('')
+  const [periodOption, setPeriodOption] =
+    useState<CalibrationPeriodOption>('12')
+  const [customMonths, setCustomMonths] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [loading, setLoading] = useState(false)
   const [fileInputKey, setFileInputKey] = useState(Date.now())
 
   const resetForm = () => {
+    const option = optionForMonths(currentPeriodMonths)
     setPreviousDate('')
-    setNextDate('')
+    setPeriodOption(option)
+    setCustomMonths(option === 'other' ? String(currentPeriodMonths) : '')
     setFile(null)
     setFileInputKey(Date.now())
   }
@@ -47,7 +66,14 @@ const UpdateCertificateModal: React.FC<UpdateCertificateModalProps> = ({
     if (open) {
       resetForm()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
+
+  const selectedMonths = monthsForOption(periodOption, customMonths)
+  const nextDate =
+    previousDate && selectedMonths !== null
+      ? addMonths(new Date(previousDate), selectedMonths).toISOString()
+      : ''
 
   // Mientras se teclea una fecha a medias (p. ej. "05/1"), el selector avisa con una fecha inválida:
   // toISOString lanzaría "Invalid time value". Se espera a que la fecha esté completa.
@@ -60,14 +86,18 @@ const UpdateCertificateModal: React.FC<UpdateCertificateModalProps> = ({
       )
       return
     }
-    const next = new Date(date)
-    next.setFullYear(next.getFullYear() + 1)
     setPreviousDate(date.toISOString())
-    setNextDate(next.toISOString())
   }
 
   const handleSave = async () => {
-    if (!file || !previousDate || !nextDate) return
+    if (!file || !previousDate) return
+    if (!nextDate) {
+      notify.warning(
+        'Periodo no válido',
+        `Escribe un número entero de meses entre ${MIN_PERIOD_MONTHS} y ${MAX_PERIOD_MONTHS}.`
+      )
+      return
+    }
     if (isFutureDay(new Date(previousDate))) {
       notify.warning(
         'Fecha no válida',
@@ -124,14 +154,6 @@ const UpdateCertificateModal: React.FC<UpdateCertificateModalProps> = ({
     }
   }
 
-  const periodYears =
-    previousDate && nextDate
-      ? Math.round(
-          (new Date(nextDate).getTime() - new Date(previousDate).getTime()) /
-            (1000 * 60 * 60 * 24 * 365)
-        )
-      : null
-
   return (
     <>
       <FormDialog
@@ -142,7 +164,7 @@ const UpdateCertificateModal: React.FC<UpdateCertificateModalProps> = ({
         submitLabel='Actualizar certificado'
         onSubmit={() => void handleSave()}
         loading={loading}
-        submitDisabled={!file || !previousDate || !nextDate}
+        submitDisabled={!file || !previousDate}
         maxWidth='sm'
       >
         <FormDialogSection title='Certificado en PDF'>
@@ -173,24 +195,15 @@ const UpdateCertificateModal: React.FC<UpdateCertificateModalProps> = ({
                 }
               }}
             />
-            <DatePicker
-              label='Próxima calibración'
-              value={nextDate ? new Date(nextDate) : null}
-              onChange={(date) => {
-                if (date && Number.isNaN(new Date(date).getTime())) return
-                setNextDate(date ? new Date(date).toISOString() : '')
-              }}
-              slotProps={{ textField: { required: true } }}
-            />
           </LocalizationProvider>
-          {periodYears !== null ? (
-            <Typography
-              variant='body2'
-              sx={{ ...FULL_ROW, color: neutral.textBody }}
-            >
-              Periodo de calibración: <strong>{periodYears} año(s)</strong>
-            </Typography>
-          ) : null}
+          <CalibrationPeriodField
+            option={periodOption}
+            customMonths={customMonths}
+            onOptionChange={setPeriodOption}
+            onCustomMonthsChange={setCustomMonths}
+            suggestedMonths={currentPeriodMonths}
+            nextCalibration={nextDate ? new Date(nextDate) : null}
+          />
         </FormDialogSection>
       </FormDialog>
     </>

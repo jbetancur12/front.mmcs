@@ -189,7 +189,8 @@ export interface ReleaseEquipmentCandidate {
   city: string | null
   calibrationDate: string | null
   nextCalibrationDate: string | null
-  suggestedMonths: 6 | 12
+  /** Meses entre la calibración y la próxima del equipo (casi siempre 6 o 12). */
+  suggestedMonths: number
   matchBy: 'serie' | 'activo_fijo' | 'ubicacion' | 'mismo_tipo' | 'manual'
   confidence: 'alta' | 'media' | 'baja'
   typeMatches: boolean | null
@@ -224,7 +225,7 @@ export interface ReleaseEquipmentMatches {
     activoFijo: string
     location: string
     sede: string
-    months: 6 | 12
+    months: number
   }
 }
 
@@ -245,8 +246,8 @@ export interface ReleaseNewEquipment {
 }
 
 export type ReleaseTarget =
-  | { mode: 'existing'; fileId: number; months: 6 | 12; updateSerie?: boolean }
-  | ({ mode: 'new'; months: 6 | 12 } & ReleaseNewEquipment)
+  | { mode: 'existing'; fileId: number; months: number; updateSerie?: boolean }
+  | ({ mode: 'new'; months: number } & ReleaseNewEquipment)
 
 export const RELEASE_MATCH_LABELS: Record<
   ReleaseEquipmentCandidate['matchBy'],

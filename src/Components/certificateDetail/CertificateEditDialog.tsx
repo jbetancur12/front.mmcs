@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Autocomplete, Box, CircularProgress, TextField } from '@mui/material'
-import { addYears, format, isValid, parse } from 'date-fns'
+import { isValid, parse } from 'date-fns'
 import FormDialog, { FormDialogSection } from 'src/Components/Common/FormDialog'
 import FormDateField from 'src/Components/Common/FormDateField'
 import {
@@ -9,6 +9,16 @@ import {
 } from '@hooks/devices/useDevices'
 import { notify } from 'src/utils/notify'
 import { isFutureDay } from 'src/utils/dateOnly'
+import {
+  MAX_PERIOD_MONTHS,
+  MIN_PERIOD_MONTHS,
+  monthsForOption,
+  nextCalibrationFor,
+  optionForMonths,
+  periodMonthsBetween,
+  type CalibrationPeriodOption
+} from './calibrationPeriod'
+import CalibrationPeriodField from './CalibrationPeriodField'
 
 export interface CertificateEditValues {
   deviceId: number | null
@@ -19,6 +29,8 @@ export interface CertificateEditValues {
   serie: string
   /** `yyyy-MM-dd` */
   calibrationDate: string
+  /** `yyyy-MM-dd`; con la de calibración da el periodo actual (6, 12 u otro). */
+  nextCalibrationDate: string
 }
 
 interface CertificateEditDialogProps {
@@ -34,8 +46,9 @@ const FULL_ROW = { gridColumn: '1 / -1' } as const
 
 /**
  * Edición de los datos de un certificado en un solo formulario (reemplaza los
- * diálogos sueltos por campo). Cambiar la fecha de calibración recalcula la
- * próxima a un año, igual que antes.
+ * diálogos sueltos por campo). La próxima calibración se recalcula con el
+ * periodo elegido (6, 12 u otro número de meses), que arranca en el que ya
+ * tenía el certificado; antes quedaba siempre a un año.
  */
 const CertificateEditDialog: React.FC<CertificateEditDialogProps> = ({
   open,
@@ -48,10 +61,22 @@ const CertificateEditDialog: React.FC<CertificateEditDialogProps> = ({
   const [devices, setDevices] = useState<DeviceCatalogItem[]>([])
   const [loadingDevices, setLoadingDevices] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [periodOption, setPeriodOption] =
+    useState<CalibrationPeriodOption>('12')
+  const [customMonths, setCustomMonths] = useState('')
+
+  const initialMonths = useMemo(
+    () =>
+      periodMonthsBetween(initial.calibrationDate, initial.nextCalibrationDate),
+    [initial.calibrationDate, initial.nextCalibrationDate]
+  )
 
   useEffect(() => {
     if (!open) return
     setValues(initial)
+    const option = optionForMonths(initialMonths)
+    setPeriodOption(option)
+    setCustomMonths(option === 'other' ? String(initialMonths) : '')
     setLoadingDevices(true)
     fetchDevicesNow()
       .then((list) =>
@@ -75,6 +100,12 @@ const CertificateEditDialog: React.FC<CertificateEditDialogProps> = ({
     (event: React.ChangeEvent<HTMLInputElement>) =>
       setValues((current) => ({ ...current, [name]: event.target.value }))
 
+  const selectedMonths = monthsForOption(periodOption, customMonths)
+  const nextCalibration =
+    selectedMonths === null
+      ? null
+      : nextCalibrationFor(values.calibrationDate, selectedMonths)
+
   const handleSubmit = async () => {
     const payload: Record<string, unknown> = {}
     ;(['city', 'location', 'sede', 'activoFijo', 'serie'] as const).forEach(
@@ -85,9 +116,17 @@ const CertificateEditDialog: React.FC<CertificateEditDialogProps> = ({
     if (values.deviceId && values.deviceId !== initial.deviceId) {
       payload.deviceId = values.deviceId
     }
-    if (values.calibrationDate !== initial.calibrationDate) {
+    const dateChanged = values.calibrationDate !== initial.calibrationDate
+    if (dateChanged || selectedMonths !== initialMonths) {
       if (!values.calibrationDate) {
         notify.error('Selecciona la fecha de calibración')
+        return
+      }
+      if (selectedMonths === null) {
+        notify.error(
+          'Periodo no válido',
+          `Escribe un número entero de meses entre ${MIN_PERIOD_MONTHS} y ${MAX_PERIOD_MONTHS}.`
+        )
         return
       }
       const parsed = parse(values.calibrationDate, 'yyyy-MM-dd', new Date())
@@ -98,10 +137,8 @@ const CertificateEditDialog: React.FC<CertificateEditDialogProps> = ({
         )
         return
       }
-      payload.calibrationDate = values.calibrationDate
-      if (isValid(parsed)) {
-        payload.nextCalibrationDate = format(addYears(parsed, 1), 'yyyy-MM-dd')
-      }
+      if (dateChanged) payload.calibrationDate = values.calibrationDate
+      if (nextCalibration) payload.nextCalibrationDate = nextCalibration
     }
     if (Object.keys(payload).length === 0) {
       onClose()
@@ -213,15 +250,18 @@ const CertificateEditDialog: React.FC<CertificateEditDialogProps> = ({
           }
           disableFuture
         />
-        <Box
-          sx={{
-            alignSelf: 'center',
-            color: 'text.secondary',
-            fontSize: 13
-          }}
-        >
-          La próxima calibración se calcula un año después.
-        </Box>
+        <CalibrationPeriodField
+          option={periodOption}
+          customMonths={customMonths}
+          onOptionChange={setPeriodOption}
+          onCustomMonthsChange={setCustomMonths}
+          suggestedMonths={initialMonths}
+          nextCalibration={
+            nextCalibration
+              ? parse(nextCalibration, 'yyyy-MM-dd', new Date())
+              : null
+          }
+        />
       </FormDialogSection>
     </FormDialog>
   )
