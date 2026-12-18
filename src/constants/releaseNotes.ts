@@ -31,6 +31,14 @@ export const RELEASE_NOTES: ReleaseNote[] = [
   {
     version: 'pendiente',
     kind: 'fix',
+    area: 'Calibración',
+    title: 'El periodo de calibración se conserva y puede ser de otros meses',
+    detail:
+      'Al corregir la fecha en «Editar datos» o al subir un PDF nuevo con «Actualizar certificado», la próxima calibración quedaba siempre a un año, aunque el equipo fuera a 6 meses. Ahora se conserva el periodo que tenía el certificado. En esos dos formularios, al subir un certificado nuevo y al liberar un certificado puedes elegir 6 meses, 12 meses u «Otro» y escribir el número de meses. La fecha de la próxima calibración se calcula sola y se muestra antes de guardar.'
+  },
+  {
+    version: 'pendiente',
+    kind: 'fix',
     area: 'Servicios de calibración',
     title: 'Al duplicar una cotización se conservan los puntos y el rango',
     detail:

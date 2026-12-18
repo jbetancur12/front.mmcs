@@ -47,13 +47,14 @@ describe('UpdateCertificateModal: fechas', () => {
     window.removeEventListener('error', onError)
   })
 
-  const renderModal = () =>
+  const renderModal = (currentPeriodMonths?: number) =>
     render(
       <UpdateCertificateModal
         open
         onClose={vi.fn()}
         onSuccess={vi.fn()}
         id='1'
+        currentPeriodMonths={currentPeriodMonths}
       />
     )
 
@@ -72,27 +73,37 @@ describe('UpdateCertificateModal: fechas', () => {
     ).toBe('')
   })
 
-  it('una próxima calibración a medias (inválida) tampoco lanza el error', () => {
-    renderModal()
-
-    fireEvent.change(screen.getByLabelText('Próxima calibración'), {
-      target: { value: 'no-es-fecha' }
-    })
-
-    expect(
-      errors.filter((message) => message.includes('Invalid time value'))
-    ).toEqual([])
-  })
-
-  it('una fecha válida sigue calculando la próxima calibración un año después', () => {
+  it('sin periodo previo calcula la próxima calibración un año después', () => {
     renderModal()
 
     fireEvent.change(screen.getByLabelText('Fecha de calibración'), {
-      target: { value: '2024-05-10T12:00:00Z' }
+      target: { value: '2024-05-10T12:00:00' }
     })
 
+    expect(screen.getByText('10 de mayo de 2025')).toBeTruthy()
+  })
+
+  it('un certificado a 6 meses conserva su periodo al actualizarlo', () => {
+    renderModal(6)
+
+    fireEvent.change(screen.getByLabelText('Fecha de calibración'), {
+      target: { value: '2024-05-10T12:00:00' }
+    })
+
+    expect(screen.getByText('10 de noviembre de 2024')).toBeTruthy()
+  })
+
+  it('un periodo de otro número de meses arranca en «Otro» con ese número', () => {
+    renderModal(18)
+
     expect(
-      screen.getByLabelText('Próxima calibración').getAttribute('data-value')
-    ).toBe('2025-05-10T12:00:00.000Z')
+      (screen.getByLabelText('Número de meses') as HTMLInputElement).value
+    ).toBe('18')
+
+    fireEvent.change(screen.getByLabelText('Fecha de calibración'), {
+      target: { value: '2024-05-10T12:00:00' }
+    })
+
+    expect(screen.getByText('10 de noviembre de 2025')).toBeTruthy()
   })
 })

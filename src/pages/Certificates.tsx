@@ -16,6 +16,7 @@ import {
 } from '@mui/icons-material'
 import CertificatesList from '../Components/CertificatesList'
 import UpdateCertificateModal from '../Components/UpdateCertificateModal'
+import { periodMonthsBetween } from '../Components/certificateDetail/calibrationPeriod'
 import LmsPageHeader from 'src/Components/lms/admin/LmsPageHeader'
 import {
   DetailCell,
@@ -412,6 +413,10 @@ const Certificates: React.FC = () => {
         onClose={() => setIsModalOpen(false)}
         onSuccess={handleUpdateSuccess}
         id={id}
+        currentPeriodMonths={periodMonthsBetween(
+          certificateData?.calibrationDate ?? '',
+          certificateData?.nextCalibrationDate ?? ''
+        )}
       />
 
       <CertificateEditDialog
@@ -424,7 +429,13 @@ const Certificates: React.FC = () => {
           sede: certificateData?.sede ?? '',
           activoFijo: certificateData?.activoFijo ?? '',
           serie: certificateData?.serie ?? '',
-          calibrationDate: (certificateData?.calibrationDate ?? '').slice(0, 10)
+          calibrationDate: (certificateData?.calibrationDate ?? '').slice(
+            0,
+            10
+          ),
+          nextCalibrationDate: (
+            certificateData?.nextCalibrationDate ?? ''
+          ).slice(0, 10)
         }}
         onSave={handleSaveEdit}
       />
