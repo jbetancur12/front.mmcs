@@ -21,6 +21,7 @@ export interface ReleaseNote {
 
 /** Fecha de cada versión, `yyyy-MM-dd`. La agrega scripts/update-version.js. */
 export const RELEASE_DATES: Record<string, string> = {
+  '1.14.1': '2026-12-22',
   '1.14.0': '2026-12-17',
   '1.13.2': '2026-12-15',
   '1.13.1': '2026-12-01',
@@ -30,7 +31,7 @@ export const RELEASE_DATES: Record<string, string> = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    version: 'pendiente',
+    version: '1.14.1',
     kind: 'fix',
     area: 'Servicios de calibración',
     title:

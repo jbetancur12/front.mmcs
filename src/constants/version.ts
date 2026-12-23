@@ -10,8 +10,8 @@ interface AppConfig {
 }
 
 export const APP_CONFIG: AppConfig = {
-  VERSION: '1.14.0',
-  BUILD_DATE: '2026-12-17',
+  VERSION: '1.14.1',
+  BUILD_DATE: '2026-12-22',
   ENVIRONMENT:
     typeof import.meta !== 'undefined' && import.meta.env
       ? import.meta.env.VITE_ENV || 'development'
@@ -36,7 +36,8 @@ export const APP_CONFIG: AppConfig = {
     '1.13.1': 'Version update',
     '1.13.2': 'Novedades en ítems sin ejecutar',
     '1.14.0':
-      'Reemplazo de cotizaciones y periodo de calibración de los certificados'
+      'Reemplazo de cotizaciones y periodo de calibración de los certificados',
+    '1.14.1': 'Los equipos de visitas antiguas pasan a Operación'
   } as Record<string, string>,
 
   // Configuración de limpieza
