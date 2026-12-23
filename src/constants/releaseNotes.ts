@@ -30,6 +30,15 @@ export const RELEASE_DATES: Record<string, string> = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: 'pendiente',
+    kind: 'fix',
+    area: 'Servicios de calibración',
+    title:
+      'Los equipos de visitas programadas hace tiempo ya pasan a Operación',
+    detail:
+      'En las órdenes programadas antes de que existieran las visitas, al usar «Registrar ejecución» las cantidades quedaban en la visita pero no llegaban a la pestaña Operación, y al crear un corte aparecía que no había equipos disponibles. Ahora sí pasan. Si ya habías registrado una de esas visitas, no tienes que repetir nada: al abrir la orden en ejecución, Operación se pone al día sola y los equipos quedan disponibles para el corte.'
+  },
+  {
     version: '1.14.0',
     kind: 'fix',
     area: 'Calibración',
